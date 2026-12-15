@@ -61,26 +61,26 @@ if(copy){
 const scene=document.querySelector('.sanctum');
 if(scene){
   const controls=scene.querySelector('.slides');
-  const [temple,devi,motion]=controls.querySelectorAll('button');
-  const [front,painting]=scene.querySelectorAll('img');
+  const selectors=controls.querySelectorAll('button[aria-pressed]');
+  const motion=controls.querySelector('.motion');
+  const slides=scene.querySelectorAll('img');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let running=!reduced.matches, second=false, timer;
+  let running=!reduced.matches, current=0, timer;
   function renderSlide(){
     clearTimeout(timer);
-    scene.classList.toggle('show-devi',second);
-    front.setAttribute('aria-hidden',String(second));
-    painting.setAttribute('aria-hidden',String(!second));
-    temple.setAttribute('aria-pressed',String(!second));
-    devi.setAttribute('aria-pressed',String(second));
+    slides.forEach((slide,index)=>{
+      slide.setAttribute('aria-hidden',String(index!==current));
+      selectors[index].setAttribute('aria-pressed',String(index===current));
+    });
     motion.setAttribute('aria-label',running?motion.dataset.stop:motion.dataset.start);
     motion.classList.toggle('playing',running);
     if(running && !document.hidden){
-      timer=setTimeout(()=>{second=!second; renderSlide()},second?7500:10000);
+      timer=setTimeout(()=>{current=(current+1)%slides.length;renderSlide()},4000);
     }
   }
-  [temple,devi].forEach((button,index)=>button.onclick=()=>{
+  selectors.forEach((button,index)=>button.onclick=()=>{
     running=false;
-    second=Boolean(index);
+    current=index;
     renderSlide();
   });
   motion.onclick=()=>{running=!running;renderSlide()};

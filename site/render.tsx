@@ -117,13 +117,16 @@ export function render(lang: Lang,page:Page='home'){
     <main id="main">
       {page==='home' && <>
       <section className="hero">
-        <div className="sanctum" role="group" aria-label={t('Temple and Bhadrakali','ക്ഷേത്രവും ഭദ്രകാളിയും')}>
-          <img src="/temple/main.webp" width="1448" height="1086" fetchPriority="high" alt={t(gallery[0][1],gallery[0][2])}/>
+        <div className="sanctum" role="group" aria-label={t('Temple slideshow','ക്ഷേത്ര ചിത്രാവലി')}>
+          <img src="/temple/main.webp" width="1448" height="1086" fetchPriority="high" aria-hidden="false" alt={t(gallery[0][1],gallery[0][2])}/>
           <img className="painting" src="/devi.webp" width="1983" height="793" aria-hidden="true"
             alt={t('Devotional painting of Sree Bhadrakali','ശ്രീ ഭദ്രകാളിയുടെ ചുവർചിത്രം')}/>
+          <img src="/temple/sanyasi.webp" width="1448" height="1086" aria-hidden="true"
+            alt={t('Painting of a sanyasi holding a small mazhu','കൈയിൽ ചെറിയ മഴുവേന്തിയ സന്യാസിയുടെ ചിത്രം')}/>
           <div className="slides" hidden>
             <button aria-label={t('Show temple','ക്ഷേത്രം കാണുക')} aria-pressed="true"/>
             <button aria-label={t('Show Bhadrakali','ഭദ്രകാളിയെ കാണുക')} aria-pressed="false"/>
+            <button aria-label={t('Show sanyasi','സന്യാസിയെ കാണുക')} aria-pressed="false"/>
             <button className="motion" data-start={t('Play slideshow','ചിത്രങ്ങൾ മാറിമാറി കാണുക')}
               data-stop={t('Pause slideshow','ചിത്രമാറ്റം നിർത്തുക')}><Play size={15}/><Pause size={15}/></button>
           </div>
