@@ -6,11 +6,11 @@ import {
 } from 'lucide-react';
 import { Crest, Lotus } from './motifs';
 import { history, invocation, milestones, prayer } from './history';
-import { base, temple, contact, offerings, annual, sponsors, gallery } from './content';
+import { base, temple, contact, offerings, annual, sponsors, officeBearers, gallery } from './content';
 
 
 export const paths = { ml:'/', en:'/en/' };
-export const pages = ['home','poojas','calendar','visit','contact'] as const;
+export const pages = ['home','poojas','calendar','visit','office-bearers','contact'] as const;
 type Page = typeof pages[number];
 function path(lang:Lang,page:Page) {
   return paths[lang]+(page==='home'?'':page+'/');
@@ -29,7 +29,8 @@ export function render(lang: Lang,page:Page='home'){
   const name=temple[lang];
   const labels={
     home:t('Home','ഹോം'),poojas:t('Poojas','പൂജകൾ'),calendar:t('Calendar','കലണ്ടർ'),
-    visit:t('Directions','വഴികാട്ടി'),contact:t('Contact','ബന്ധപ്പെടുക')
+    visit:t('Directions','വഴികാട്ടി'), 'office-bearers':t('Office Bearers','ഭാരവാഹികൾ'),
+    contact:t('Contact','ബന്ധപ്പെടുക')
   };
   const home=paths[lang];
   const url=(p:Page)=>path(lang,p);
@@ -39,6 +40,7 @@ export function render(lang: Lang,page:Page='home'){
     poojas:t('Monthly poojas, annual festivals, special offerings, rates by enquiry and monthly sponsors at Puthuppallil Temple, Melukara.','മേലുകര പുത്തൂപ്പള്ളിൽ ക്ഷേത്രത്തിലെ മാസപൂജ, ആണ്ടുവിശേഷങ്ങൾ, വഴിപാടുകൾ, മാസപൂജ നടത്തുന്നവർ.'),
     visit:t('Find Puthuppallil Temple, Melukara on the map and plan your visit by road, rail, on foot or by air.','മേലുകര പുത്തൂപ്പള്ളിൽ ക്ഷേത്രത്തിലേക്കുള്ള യാത്രാമാർഗങ്ങളും ഭൂപടവും.'),
     calendar:t('Upcoming poojas and festival announcements at Puthuppallil Sree Bhadrakali Ladaguru Temple, Melukara.','മേലുകര പുത്തൂപ്പള്ളിൽ ക്ഷേത്രത്തിലെ പൂജാ തീയതികളും പുതിയ അറിയിപ്പുകളും.'),
+    'office-bearers':t('Current office bearers of Puthuppallil Sree Bhadrakali Ladaguru Temple, Melukara, and temple contact details.','മേലുകര പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി ലാടഗുരു ക്ഷേത്രത്തിലെ നിലവിലെ ഭാരവാഹികളും ക്ഷേത്രവുമായി ബന്ധപ്പെടാനുള്ള വിവരങ്ങളും.'),
     contact:t('Contact Puthuppallil Temple, Melukara by phone or WhatsApp to arrange offerings or enquire about prices and timings.','പൂജാസമയം, വഴിപാട് നിരക്കുകൾ, മുൻകൂട്ടിയുള്ള ക്രമീകരണങ്ങൾ എന്നിവയ്ക്ക് മേലുകര പുത്തൂപ്പള്ളിൽ ക്ഷേത്രവുമായി ബന്ധപ്പെടുക.'),
     home:t(
     'Visit Puthuppallil Temple in Melukara, Kerala. Explore the history of Sree Bhadrakali and Ladaguru, upcoming poojas, offerings and directions to the temple by the Pampa River.',
@@ -50,7 +52,7 @@ export function render(lang: Lang,page:Page='home'){
     name:temple.en,alternateName:[temple.ml,'Puthuppallil Temple, Melukara','Puthuppallil Bhagavati Temple, Melukara'],
     url:base+'/',hasMap:contact.maps,telephone:'+91'+contact.phone,
     geo:{'@type':'GeoCoordinates',latitude:contact.lat,longitude:contact.lng},
-    address:{'@type':'PostalAddress',streetAddress:'Kanjeettukara',addressLocality:'Melukara',addressRegion:'Kerala',postalCode:'689641',addressCountry:'IN'},
+    address:{'@type':'PostalAddress',streetAddress:'Melukara, Kozhencherry P.O.',addressLocality:'Pathanamthitta',addressRegion:'Kerala',postalCode:'689641',addressCountry:'IN'},
     image:base+'/temple/main.webp',description
   };
   const nav=[
@@ -62,8 +64,8 @@ export function render(lang: Lang,page:Page='home'){
     '&travelmode='+mode+(origin?'&origin='+encodeURIComponent(origin):'');
   const travel=[
     {icon:Car, title:t('By car','കാറിൽ'),link:route('driving'),
-      text:t('Drive towards Kanjeettukara in Melukara. Follow the temple pin for the final stretch beside the Pampa River.',
-      'മേലുകരയിലെ കാഞ്ഞീറ്റുകരയിലേക്ക് വരുക. പമ്പയോരത്തെ ക്ഷേത്രത്തിലേക്കുള്ള അവസാന ഭാഗത്ത് മാപ്പിലെ സ്ഥാനം പിന്തുടരുക.')},
+      text:t('Drive to Melukara in Kozhencherry Panchayat, Pathanamthitta district. Follow the map pin for the final stretch to the temple beside the Pampa River.',
+      'പത്തനംതിട്ട ജില്ലയിലെ കോഴഞ്ചേരി പഞ്ചായത്തിലെ മേലുകരയിലേക്ക് വരുക. പമ്പയോരത്തെ ക്ഷേത്രത്തിലേക്കുള്ള അവസാന ഭാഗത്ത് മാപ്പിലെ സ്ഥാനം പിന്തുടരുക.')},
     {icon:Footprints,title:t('On foot','നടന്ന്'),link:route('walking'),
       text:t('Already in Melukara? Open walking directions from your location to the temple entrance.',
       'മേലുകരയിൽ എത്തിയാൽ നിങ്ങൾ നിൽക്കുന്ന സ്ഥലത്തുനിന്ന് ക്ഷേത്രത്തിലേക്കുള്ള നടപ്പാത മാപ്പിൽ കാണാം.')},
@@ -224,6 +226,23 @@ export function render(lang: Lang,page:Page='home'){
         </details>
         <a className="btn dark" href={url('contact')}><Phone size={18}/>{t('Arrange a pooja','പൂജയ്ക്കായി ബന്ധപ്പെടുക')}</a>
       </div></section>}
+      {page==='office-bearers' && <section id="office-bearers" className="wrap section officers">
+        <div className="heading"><Lotus/><h1 className="page-title">{t('Current Office Bearers','ക്ഷേത്ര ഭാരവാഹികൾ')}</h1></div>
+        <dl className="officer-list">
+          {officeBearers.map(({roleEn,roleMl,nameEn,nameMl})=>
+            <div key={roleEn}>
+              <dt>{t(roleEn,roleMl)}</dt>
+              <dd>{t(nameEn,nameMl) || t('To be announced','പേര് പിന്നീട് അറിയിക്കും')}</dd>
+            </div>)}
+        </dl>
+        <div className="office-contact">
+          <p>{t('For enquiries, contact the temple.','കൂടുതൽ വിവരങ്ങൾക്ക് ക്ഷേത്രവുമായി ബന്ധപ്പെടുക.')}</p>
+          <div className="ctas">
+            <a className="btn dark" href={tel}><Phone size={18}/>{contact.phone}</a>
+            <a className="text-link" href={wa} {...external}><MessageCircle size={19}/>WhatsApp<ArrowUpRight size={16}/></a>
+          </div>
+        </div>
+      </section>}
       {page==='contact' && <section id="contact" className="wrap section contact-page">
         <div className="heading"><Lotus/><h1 className="page-title">{t('Contact the temple','ക്ഷേത്രവുമായി ബന്ധപ്പെടുക')}</h1></div>
         <div className="enquire">
@@ -234,7 +253,10 @@ export function render(lang: Lang,page:Page='home'){
           <div className="reach"><a href={tel}><Phone size={18}/>{contact.phone}</a>
           <a className="btn dark" href={wa} {...external}><MessageCircle size={19}/>{t('Chat on WhatsApp','WhatsApp വഴി ബന്ധപ്പെടുക')}</a></div>
         </div>
-        <a className="text-link" href={url('visit')}><MapPin size={18}/>{t('Directions to the temple','ക്ഷേത്രത്തിലേക്കുള്ള വഴി')}<ArrowRight size={17}/></a>
+        <div className="contact-links">
+          <a className="text-link" href={url('visit')}><MapPin size={18}/>{t('Directions to the temple','ക്ഷേത്രത്തിലേക്കുള്ള വഴി')}<ArrowRight size={17}/></a>
+          <a className="text-link" href={url('office-bearers')}>{t('Current Office Bearers','ക്ഷേത്ര ഭാരവാഹികൾ')}<ArrowRight size={17}/></a>
+        </div>
       </section>}
       {page==='calendar' && <section id="announcements" className="wrap section calendar">
         <div><div className="eyebrow"><BellRing size={17}/>{t('Temple announcements','ക്ഷേത്ര അറിയിപ്പുകൾ')}</div>
@@ -253,8 +275,8 @@ export function render(lang: Lang,page:Page='home'){
       {page==='visit' && <section id="visit" className="tint"><div className="section wrap visit">
         <div><div className="eyebrow"><MapPin size={17}/>{t('Melukara, Kerala','മേലുകര, കേരളം')}</div>
           <h1 className="page-title">{t('How to reach','ക്ഷേത്രത്തിൽ എത്തിച്ചേരാൻ')}</h1>
-          <address>{t('Puthuppallil Bhagavati Temple, Kanjeettukara, Melukara, Kerala 689641',
-            'പുത്തൂപ്പള്ളിൽ ഭഗവതി ക്ഷേത്രം, കാഞ്ഞീറ്റുകര, മേലുകര, കേരളം 689641')}</address>
+          <address>{t('Puthuppallil Bhagavati Temple, Melukara, Kozhencherry P.O., Pathanamthitta, Kerala 689641',
+            'പുത്തൂപ്പള്ളിൽ ഭഗവതി ക്ഷേത്രം, മേലുകര, കോഴഞ്ചേരി പി.ഓ., പത്തനംതിട്ട, കേരളം 689641')}</address>
           <div className="travel">{travel.map(({icon:Icon,title,text,link})=>
             <a href={link} key={title} {...external}><Icon size={22}/><div><strong>{title} <ArrowUpRight size={14}/></strong><p>{text}</p></div></a>)}</div>
         </div>

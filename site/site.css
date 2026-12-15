@@ -144,7 +144,28 @@ nav a[aria-current]{color:var(--gold);text-decoration:underline;text-underline-o
 .events li>div{min-width:0;overflow-wrap:anywhere}
 .events strong:not(:first-child){margin-top:7px}
 .events p{font-size:.98rem;margin:6px 0;white-space:pre-line}
-.contact-page>.text-link{margin-top:24px}
+.contact-links{display:flex;gap:8px 32px;flex-wrap:wrap;margin-top:24px}
+.officers{max-width:960px}
+.officer-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border-block:1px solid var(--line)}
+.officer-list>div{margin-block:28px;padding:10px 16px;text-align:center}
+.officer-list>div+div{border-left:1px solid var(--line)}
+.officer-list dt{font:700 2rem/1.4 var(--serif);color:var(--ruby)}
+.officer-list dt:lang(ml){font-size:1.4rem}
+.officer-list dd{margin:10px 0 0;color:var(--muted);line-height:1.8}
+.office-contact{text-align:center;margin-top:38px}
+.office-contact .ctas{margin-top:14px;gap:12px 26px}
+@media(min-width:1291px){
+  .top{width:min(94%,1400px);gap:12px}
+  nav{gap:clamp(12px,1.12vw,20px);white-space:nowrap}
+  .actions{gap:16px}
+}
+@media(max-width:760px){
+  .officer-list{grid-template-columns:1fr}
+  .officer-list>div{padding:19px 0;margin:0}
+  .officer-list>div+div{border-left:0;border-top:1px solid var(--line)}
+  .officer-list dd{margin-top:4px}
+  .office-contact{margin-top:28px}
+}
 html h1.page-title{font-size:clamp(2.5rem,3.6vw,3.9rem);line-height:1.14;color:var(--ruby);text-shadow:none;margin:0}
 html h1.page-title:lang(ml){font-size:clamp(1.8rem,2.5vw,2.85rem);line-height:1.55}
 main{min-height:calc(100svh - 224px)}
