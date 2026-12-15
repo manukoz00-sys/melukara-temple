@@ -106,11 +106,11 @@ export function render(lang: Lang,page:Page='home'){
       <a className="brand" href={home} lang="ml"><Crest/><span>പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി<small>ലാടഗുരു ക്ഷേത്രം • മേലുകര</small></span></a>
       <nav id="navigation" aria-label={t('Main','പ്രധാന മെനു')}>{nav.map(({href,label,current})=>
         <a key={href} href={href} aria-current={current?'page':undefined}>{label}</a>)}
-        <a className="compact" href={home+'#donate'}>{t('Donate','സംഭാവന')}</a>
+        <a className="compact" href={home+'#donate'}>{t('Donate','കാണിക്ക')}</a>
       </nav>
       <div className="actions">
         <a className="language" href={path(other,page)} lang={other} hrefLang={other}><Globe size={17}/>{t('മലയാളം','English')}</a>
-        <a className="btn gold desktop" href={home+'#donate'}><HandHeart size={19}/>{t('Donate','സംഭാവന')}</a>
+        <a className="btn gold desktop" href={home+'#donate'}><HandHeart size={19}/>{t('Donate','കാണിക്ക')}</a>
         <button className="compact" id="menu" aria-label={t('Menu','മെനു')} aria-expanded="false" aria-controls="navigation"><Menu/><X/></button>
       </div>
     </div></header>
@@ -181,9 +181,9 @@ export function render(lang: Lang,page:Page='home'){
       </section>
       <section className="support" id="donate">
         <div className="wrap donation">
-          <div><h2>{t('Support the Temple','ക്ഷേത്രത്തിന് സംഭാവന നൽകുക')}</h2>
+          <div><h2>{t('Support the Temple','ക്ഷേത്രത്തിന് കാണിക്ക നൽകുക')}</h2>
             <p>{t('Copy the UPI ID into your payment app and check the recipient’s name before sending your donation.',
-            'യുപിഐ ഐഡി പകർത്തി നിങ്ങളുടെ പേയ്‌മെന്റ് ആപ്പിൽ നൽകുക. സംഭാവന അയയ്ക്കുന്നതിനു മുമ്പ് സ്വീകർത്താവിന്റെ പേര് പരിശോധിക്കുക.')}</p>
+            'യുപിഐ ഐഡി പകർത്തി നിങ്ങളുടെ പേയ്‌മെന്റ് ആപ്പിൽ നൽകുക. കാണിക്ക അയയ്ക്കുന്നതിനു മുമ്പ് സ്വീകർത്താവിന്റെ പേര് പരിശോധിക്കുക.')}</p>
           </div>
           <div className="upi">
             <span>UPI ID</span>
