@@ -4,6 +4,8 @@
 
 The Netlify site uses manual releases. [Malayalam](https://www.ammesharanam.online/) opens by default, [English](https://www.ammesharanam.online/en/) is available on each page, and old /ml/ links redirect to the default language.
 
+See the [website recovery guide](ops/RECOVERY.md) for alerts, usage limits, rollback and verification.
+
 ## Update the calendar without deploying
 
 1. Sign into [the temple project in Neon](https://console.neon.tech/app/projects/dark-glitter-23240554). Open **Tables** on **main** and select **neondb → public → upcoming_poojas**.
