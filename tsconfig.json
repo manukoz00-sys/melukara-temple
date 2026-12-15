@@ -11,5 +11,5 @@
     "esModuleInterop": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["app", "server", "test"]
+  "include": ["site", "app", "server", "test"]
 }

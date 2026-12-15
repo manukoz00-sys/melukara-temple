@@ -1,8 +1,26 @@
-# Sree Bhadrakali Ladaguru Temple, Melukara
+# Puthuppallil Sree Bhadrakali Ladaguru Temple, Melukara
 
-ശ്രീ ഭദ്രകാളി - ലാടഗുരു ക്ഷേത്രം മേലുകര
+പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി ലാടഗുരു ക്ഷേത്രം
 
-A Malayalam and English temple website with a public gallery, pooja requests, donation pledges, contact form and a password-protected Temple office. React and Vite serve the frontend through the same Node.js service as the API. PostgreSQL holds requests, settings and uploaded media. The illustrations and offering names are samples. This deployment starts with an empty inbox and no data from the private preview.
+The public site is a static Netlify deployment at [www.ammesharanam.online](https://www.ammesharanam.online/) with [Malayalam](https://www.ammesharanam.online/ml/) and English pages. Use Node 24.
+
+```sh
+npm ci --include=dev
+npm test
+npm run build:site
+```
+
+Publish the contents of **dist-site** to the existing Netlify project `delicate-tarsier-fccf25`. The root of the upload must contain index.html, the ml directory, sitemap.xml, robots.txt and the assets. The current manual deployment needs a new upload after code changes. netlify.toml also provides the build settings for a future Git connection.
+
+- Edit `site/content.ts` for offerings, sponsor names, gallery, phone and verified UPI ID. Place approved photos or GIFs in public and add bilingual captions. The current artwork is illustrative.
+- Edit `site/history.ts` for the story, milestones and prayer.
+- In `site/calendar.ts`, add dated notices to special. Check each date before publishing. Same-day events are grouped. Local dates follow India time. The list of Malayalam month boundaries runs through December 2027. Extend it before the last scheduled pooja using a verified Kerala calendar. The annual festival remains listed by star until the temple confirms the date.
+- The public site accepts no submissions or payments. It links to phone and WhatsApp for advance arrangements and displays the UPI ID for copying. No credentials are needed. Never commit passwords.
+- The pages and metadata are rendered at build time. Submit https://www.ammesharanam.online/sitemap.xml in Google Search Console after verifying ownership.
+
+## Archived application and preview
+
+The following sections describe older, separate builds. Keep them separate from the public Netlify deployment. The earlier application includes sample forms and office features. It must not replace the public build.
 
 ## Leapcell test preview
 
