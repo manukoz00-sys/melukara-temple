@@ -181,7 +181,7 @@ export function render(lang: Lang,page:Page='home'){
       </section>
       <section className="support" id="donate">
         <div className="wrap donation">
-          <div><h2>{t('Support the Temple','ക്ഷേത്രത്തിന് കാണിക്ക നൽകുക')}</h2>
+          <div><h2>{t('Support the Temple','ക്ഷേത്രത്തിന് കാണിക്ക നൽകുവാൻ')}</h2>
             <p>{t('Copy the UPI ID into your payment app and check the recipient’s name before sending your donation.',
             'യുപിഐ ഐഡി പകർത്തി നിങ്ങളുടെ പേയ്‌മെന്റ് ആപ്പിൽ നൽകുക. കാണിക്ക അയയ്ക്കുന്നതിനു മുമ്പ് സ്വീകർത്താവിന്റെ പേര് പരിശോധിക്കുക.')}</p>
           </div>
