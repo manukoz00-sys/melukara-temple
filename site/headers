@@ -1,4 +1,4 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.google.com; frame-ancestors 'self' https://app.netlify.com; script-src 'self'; style-src 'self' 'unsafe-inline'
+  Content-Security-Policy: default-src 'self'; connect-src 'self' https://br-billowing-meadow-bizla245-poojas.compute.c-5.ap-southeast-1.aws.neon.tech; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.google.com; frame-ancestors 'self' https://app.netlify.com; script-src 'self'; style-src 'self' 'unsafe-inline'

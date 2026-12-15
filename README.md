@@ -2,7 +2,20 @@
 
 പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി ലാടഗുരു ക്ഷേത്രം
 
-The public site is a static Netlify deployment at [www.ammesharanam.online](https://www.ammesharanam.online/) with [Malayalam](https://www.ammesharanam.online/ml/) and English pages. Use Node 24.
+The Netlify site uses manual releases. The new layout is staged for a photo update. After release, [Malayalam](https://www.ammesharanam.online/) opens by default, [English](https://www.ammesharanam.online/en/) is available on each page, and old /ml/ links redirect to the default language.
+
+## Update the calendar without deploying
+
+1. Sign into [the temple project in Neon](https://console.neon.tech/app/projects/dark-glitter-23240554). Open **Tables** on **main** and select **neondb → public → upcoming_poojas**.
+2. Double-click a cell to change an entry, or choose **Insert → Row**. Leave the ID on its default. Enter the date in **pooja_date** and the name in **malayalam**. Add **english** for English readers. Add the local time in **time_ist** if confirmed, for example `18:30`. Leave unconfirmed times empty.
+3. Add any public notes in **note_ml** and **note_en**. **published** defaults to true. Set it to false to hide an event or keep a draft. Do not enter private information.
+4. Select **Submit changes**. Published changes appear on the new homepage and calendar automatically, typically within a minute. The previous single-page release does not use this feed.
+
+The homepage shows the next two dates, with all poojas on each date grouped together. The calendar uses Kerala time and hides past dates. A missing English name uses the Malayalam name. The initial schedule covers December 2026 through December 2027. Add future dates in Neon. Add Thiruvutsavam only after the temple confirms the date of Chothi in Edavam.
+
+## Developer notes
+
+Use Node 24.
 
 ```sh
 npm ci --include=dev
@@ -14,7 +27,8 @@ Publish the contents of **dist-site** to the existing Netlify project `delicate-
 
 - Edit `site/content.ts` for offerings, sponsor names, gallery, phone and verified UPI ID. Place approved photos or GIFs in public and add bilingual captions. The current artwork is illustrative.
 - Edit `site/history.ts` for the story, milestones and prayer.
-- In `site/calendar.ts`, add dated notices to special. Check each date before publishing. Same-day events are grouped. Local dates follow India time. The list of Malayalam month boundaries runs through December 2027. Extend it before the last scheduled pooja using a verified Kerala calendar. The annual festival remains listed by star until the temple confirms the date.
+- The public calendar reads `site/events.js` and the read-only Neon function `poojas`. The original `site/calendar.ts` was used for the initial import only. Editing it will not change the live calendar.
+- The table is already installed. The initial schema is in `calendar-backend/schema.sql`. To rebuild the function after code changes, run `node calendar-backend/bundle.mjs` and deploy the bundled `dist-calendar/index.mjs` to the same function with the Node 24 runtime. The database URL is injected by Neon and must never be sent to the browser. If the function URL changes, update both `site/events.js` and `site/headers`.
 - The public site accepts no submissions or payments. It links to phone and WhatsApp for advance arrangements and displays the UPI ID for copying. No credentials are needed. Never commit passwords.
 - The pages and metadata are rendered at build time. Submit https://www.ammesharanam.online/sitemap.xml in Google Search Console after verifying ownership.
 

@@ -1,0 +1,100 @@
+// The public endpoint only returns published rows. All editing stays in the Neon console.
+const feed='https://br-billowing-meadow-bizla245-poojas.compute.c-5.ap-southeast-1.aws.neon.tech/';
+const keralaDay=()=>new Date(Date.now()+330*60000).toISOString().slice(0,10);
+export function upcoming(rows,today,lang) {
+  const days=new Map();
+  if(!Array.isArray(rows))throw new Error('Invalid calendar');
+  for(const row of rows){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(row.date)||typeof row.ml!=='string')throw new Error('Invalid notice');
+    if(row.date<today)continue;
+    const title=lang==='ml'?row.ml:row.en||row.ml;
+    const note=lang==='ml'?row.noteMl||row.note:row.note||row.noteMl;
+    if(!days.has(row.date))days.set(row.date,[]);
+    days.get(row.date).push({title,note,time:row.time});
+  }
+  return [...days].sort(([a],[b])=>a.localeCompare(b));
+}
+
+export function mountCalendar(list) {
+  const lang=document.documentElement.lang;
+  const ml=lang==='ml';
+  const full=list.id==='calendar-list';
+  const more=document.querySelector('#all-dates');
+  const status=list.nextElementSibling;
+  status.hidden=false;
+  const locale=ml?'ml-IN':'en-IN';
+  const month=new Intl.DateTimeFormat(locale,{month:ml?'long':'short',timeZone:'Asia/Kolkata'});
+  const week=new Intl.DateTimeFormat(locale,{weekday:'long',timeZone:'Asia/Kolkata'});
+  const clock=new Intl.DateTimeFormat(locale,{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'});
+  let expanded=false, loading=false, lastGood=0, rows=[], displayed='';
+  function element(tag,text){
+    const el=document.createElement(tag);
+    if(text)el.textContent=text;
+    return el;
+  }
+  function draw(){
+    const days=upcoming(rows,keralaDay(),lang);
+    const visible=days.slice(0,full?(expanded?days.length:4):2);
+    const signature=JSON.stringify(visible);
+    if(displayed!==signature){
+      list.replaceChildren(...visible.map(([date,entries])=>{
+        const d=new Date(date+'T12:00:00+05:30');
+        const item=element('li'), time=element('time'), body=element('div');
+        time.dateTime=date;
+        time.append(element('b',date.slice(-2)),element('span',month.format(d)));
+        for(const entry of entries){
+          body.append(element('strong',entry.title));
+          if(entry.time)body.append(element('small',clock.format(new Date(date+'T'+entry.time+':00+05:30'))+' IST'));
+          if(full && entry.note)body.append(element('p',entry.note));
+        }
+        body.append(element('small',week.format(d)+' · '+date.slice(0,4)));
+        item.append(time,body);
+        return item;
+      }));
+      displayed=signature;
+    }
+    list.hidden=!days.length;
+    status.hidden=!!days.length;
+    status.textContent=status.dataset.empty;
+    if(more){
+      more.hidden=days.length<=4;
+      more.setAttribute('aria-expanded',String(expanded));
+      more.querySelector('span').textContent=expanded?more.dataset.less:more.dataset.more;
+    }
+  }
+  more?.addEventListener('click',()=>{
+    expanded=!expanded;
+    draw();
+    if(!expanded)more.scrollIntoView({block:'nearest'});
+  });
+  async function refresh(){
+    if(document.hidden || loading)return;
+    loading=true;
+    const abort=new AbortController();
+    const timer=setTimeout(()=>abort.abort(),18000);
+    try{
+      const response=await fetch(feed,{signal:abort.signal,credentials:'omit'});
+      if(!response.ok)throw new Error('Calendar unavailable');
+      const next=await response.json();
+      upcoming(next,keralaDay(),lang);
+      rows=next;
+      draw();
+      lastGood=Date.now();
+    }catch{
+      if(lastGood && Date.now()-lastGood<180000)draw();
+      else{
+        list.hidden=true;
+        if(more)more.hidden=true;
+        status.hidden=false;
+        status.textContent=status.dataset.error;
+      }
+    }finally{
+      clearTimeout(timer);
+      loading=false;
+    }
+  }
+  refresh();
+  document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+  setInterval(refresh,60000);
+}

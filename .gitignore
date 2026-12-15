@@ -7,3 +7,4 @@ dist/
 *.tsbuildinfo
 dist-preview/
 dist-site/
+/dist-calendar/
