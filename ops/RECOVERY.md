@@ -19,7 +19,7 @@
 | Only calendar data fails | Check the `poojas` function's active deployment and recent errors. For an empty calendar, check published dates in `upcoming_poojas` against Kerala time. | Add only confirmed future dates or correct the visibility of the intended row. Verify in both languages. Keep special festivals separate from monthly sponsorships. |
 | Text missing or incorrect | Check the public page in both languages. Open Temple admin → Website content and check the relevant section. | For a mistake, load **Restore previous version**, then preview and publish. If the original text appears instead, check the `gallery` function and `temple_content` table before editing. |
 | Only gallery data fails | Check the `gallery` function, then check the published items in Gallery admin. | If one file fails, check its preview, replace it with a smaller supported file or use a YouTube link. A hidden item remains stored. Keep a private original before replacing anything. |
-| Cannot sign in or upload | Use the www address in a regular browser tab. Check the session and file limits. | Sign in again after expiry. After too many attempts wait five minutes. See [account recovery](../README.md#gallery-administration) only if the owner lost the password. Never reset it to diagnose a public outage. |
+| Cannot sign in or upload | Use the www address in a regular browser tab. Check the session and file limits. | Sign in again after expiry. After too many attempts wait five minutes. Contact the project owner for account recovery. Never reset it to diagnose a public outage. |
 | No recent monitor runs | Check [Actions](https://github.com/manukoz00-sys/melukara-temple/actions/workflows/temple-health.yml) for a disabled, delayed or skipped workflow. | Re-enable it if disabled, then choose **Run workflow** on main. If repository visibility or runner pricing changed, review costs before enabling. |
 
 ## Keep the free plans healthy
@@ -28,13 +28,13 @@
 - **Neon**. Review the project dashboard at 70% and take action by 90% of the monthly compute or outbound data allowance. Check storage at 70%, 85% and 95%. Keep an eye on Functions separately. Branch counters are early warnings and may differ from billed totals. Check the dashboard before making decisions. Avoid always-open calendar pages on unattended screens because an active page refreshes once a minute. Do not run frequent database keep-alive pings.
 - **Gallery**. Review storage at 210, 255 and 285 MiB of the 300 MiB application allowance. Keep a private backup of originals and captions. Replace bulky uploads with optimized photos or YouTube links. Hiding an upload prevents listing it but does not reclaim its space. The original static media and YouTube links do not count toward this upload allowance.
 - **Calendar**. Add confirmed dates when less than 45 days remain. Calendar updates need no Netlify release.
-- **Deleted entries**. Check the relevant [admin Trash or previous content version](../README.md#delete-entries-and-recover-mistakes) before considering database recovery.
+- **Deleted entries**. Check whether the application can restore the missing data before attempting a database restore.
 - **Data loss**. Stop editing and record the time of the last correct data immediately. Review Neon's available restore window promptly. Restore to a separate branch for inspection before any production change. Never reseed an edited gallery or overwrite the live database as a troubleshooting step. Keep independent private backups. Git does not contain later gallery uploads or live calendar edits.
 
 ## Roll back and verify
 
 1. For a confirmed bad Netlify release, open the project’s **Deploys** or version history. Preview the last known working production version, then use the rollback or publish-existing-version control. Restoring an older version can remove newer features. A Netlify rollback does not change Neon data or functions.
-2. For a function regression, review the failed function logs and restore only the affected function from its last verified source using the [developer instructions](../README.md). Do not change database permissions or expose credentials.
+2. For a function regression, review the failed function logs and restore only the affected function from its last verified source using the [build and release steps](../README.md#build-and-release). Do not change database permissions or expose credentials.
 3. Verify that the homepage opens, a photo expands with its caption, the calendar lists the next confirmed date, and the admin page shows the sign-in form. Check both Malayalam and English on a phone as well. Start a manual **Temple health** run and confirm it passes. Record the incident and recovery time privately.
 
 ## What the monitor covers
