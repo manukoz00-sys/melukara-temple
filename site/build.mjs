@@ -1,9 +1,17 @@
 import { build } from 'vite';
-import { mkdir, writeFile, cp, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, readdir, writeFile, cp, rm } from 'node:fs/promises';
 const out='dist-site';
 await rm(out,{recursive:true,force:true});
 await mkdir(out,{recursive:true});
-await cp('public',out,{recursive:true});
+await cp('public',out,{recursive:true,filter:path=>!/offering-[0-3]\.webp$/.test(path)});
+// Parts keep the camera tour within the repository connector's per-file limit.
+const parts=(await readdir('media-src')).filter(name=>name.startsWith('walk.mp4.part-')).sort();
+const tour=Buffer.concat(await Promise.all(parts.map(name=>readFile('media-src/'+name))));
+if(createHash('sha256').update(tour).digest('hex')!=='2cc2d4a1650c58f7d1c3e5ea3c0c6f0c32ea75c05ad01c5fa1b35793133026d1'){
+  throw new Error('Incomplete temple tour video');
+}
+await writeFile(out+'/temple/walk.mp4',tour);
 await build({
   configFile:false, publicDir:false,
   build:{ssr:'site/render.tsx',outDir:'dist-site/.renderer',emptyOutDir:true,

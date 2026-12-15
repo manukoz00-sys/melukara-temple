@@ -48,9 +48,12 @@ export const offerings = [
   ['Aravana','അരവണ'],
 ];
 export const gallery = [
-  ['/devi.webp','Bhadrakali mural','ഭദ്രകാളി ചുവർചിത്രം'],
-  ['/offering-3.webp','Oil lamps','നിലവിളക്ക്'],
-  ['/offering-0.webp','Flowers for worship','പൂജാപുഷ്പങ്ങൾ'],
-  ['/offering-1.webp','Ganapathi Homam','ഗണപതി ഹോമം'],
-  ['/offering-2.webp','Kadum Payasam','കടുംപായസം'],
-];
+  ['main','The shrine at Puthuppallil','പുത്തൂപ്പള്ളിൽ ശ്രീകോവിൽ'],
+  ['courtyard','The temple courtyard','ക്ഷേത്രമുറ്റം'],
+  ['gateway','Garlanded entrance','പുഷ്പാലങ്കാരങ്ങളോടെ ക്ഷേത്രകവാടം'],
+  ['garlands','A closer look at the shrine','ശ്രീകോവിലിന്റെ സമീപദൃശ്യം','0:07'],
+  ['shrine','View from the courtyard','ക്ഷേത്രമുറ്റത്തുനിന്നുള്ള കാഴ്ച'],
+  ['path','The temple walkway','ക്ഷേത്രത്തിലെ പ്രദക്ഷിണവഴി'],
+  ['steps','Steps to the sanctum','ശ്രീകോവിലിലേക്കുള്ള പടികൾ'],
+  ['walk','A walk through the temple','ക്ഷേത്രപരിസരത്തിലൂടെ ഒരു യാത്ര','1:26'],
+] as const;

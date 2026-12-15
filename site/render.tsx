@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
   ChevronDown, ArrowRight, ArrowUp, ArrowUpRight, ChevronRight, ChevronLeft,
   Globe, HandHeart, Menu, X, MapPin, MessageCircle, Phone, Copy, Car, Footprints,
-  TrainFront, Plane, Earth, Navigation, Expand, BellRing, Flame, BookOpen,
+  TrainFront, Plane, Earth, Navigation, Expand, Play, Pause, BellRing, Flame, BookOpen,
 } from 'lucide-react';
 import { Crest, Lotus } from './motifs';
 import { history, invocation, milestones, prayer } from './history';
@@ -51,7 +51,7 @@ export function render(lang: Lang,page:Page='home'){
     url:base+'/',hasMap:contact.maps,telephone:'+91'+contact.phone,
     geo:{'@type':'GeoCoordinates',latitude:contact.lat,longitude:contact.lng},
     address:{'@type':'PostalAddress',streetAddress:'Kanjeettukara',addressLocality:'Melukara',addressRegion:'Kerala',postalCode:'689641',addressCountry:'IN'},
-    image:base+'/devi.webp',description
+    image:base+'/temple/main.webp',description
   };
   const nav=[
     ...pages.map(id=>({href:url(id),label:labels[id],current:id===page})),
@@ -93,7 +93,7 @@ export function render(lang: Lang,page:Page='home'){
     <link rel="alternate" hrefLang="ml" href={base+path('ml',page)}/><link rel="alternate" hrefLang="en" href={base+path('en',page)}/>
     <link rel="alternate" hrefLang="x-default" href={base+path('ml',page)}/>
     <meta property="og:type" content="website"/><meta property="og:title" content={title}/>
-    <meta property="og:description" content={description}/><meta property="og:image" content={base+'/devi.webp'}/>
+    <meta property="og:description" content={description}/><meta property="og:image" content={base+'/temple/main.webp'}/>
     <meta property="og:url" content={canonical}/><meta property="og:locale" content={ml?'ml_IN':'en_IN'}/>
     <link rel="icon" href="/favicon.svg"/><link rel="stylesheet" href="/site.css"/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
@@ -115,7 +115,17 @@ export function render(lang: Lang,page:Page='home'){
     <main id="main">
       {page==='home' && <>
       <section className="hero">
-        <img className="painting" src="/devi.webp" fetchPriority="high" alt={t('Devotional painting of Sree Bhadrakali','ശ്രീ ഭദ്രകാളിയുടെ ചുവർചിത്രം')}/>
+        <div className="sanctum" role="group" aria-label={t('Temple and Bhadrakali','ക്ഷേത്രവും ഭദ്രകാളിയും')}>
+          <img src="/temple/main.webp" width="1448" height="1086" fetchPriority="high" alt={t(gallery[0][1],gallery[0][2])}/>
+          <img className="painting" src="/devi.webp" width="1983" height="793" aria-hidden="true"
+            alt={t('Devotional painting of Sree Bhadrakali','ശ്രീ ഭദ്രകാളിയുടെ ചുവർചിത്രം')}/>
+          <div className="slides" hidden>
+            <button aria-label={t('Show temple','ക്ഷേത്രം കാണുക')} aria-pressed="true"/>
+            <button aria-label={t('Show Bhadrakali','ഭദ്രകാളിയെ കാണുക')} aria-pressed="false"/>
+            <button className="motion" data-start={t('Play slideshow','ചിത്രങ്ങൾ മാറിമാറി കാണുക')}
+              data-stop={t('Pause slideshow','ചിത്രമാറ്റം നിർത്തുക')}><Play size={15}/><Pause size={15}/></button>
+          </div>
+        </div>
         <div className="wrap hero-inner"><div className="intro">
           <div className="location"><i/>{t('Melukara, Kerala','മേലുകര, കേരളം')}<i/></div>
           <h1><span>{t('Puthuppallil','പുത്തൂപ്പള്ളിൽ')}</span>{' '}{t('Sree Bhadrakali','ശ്രീ ഭദ്രകാളി')}<br/>{' '}{t('Ladaguru Temple','ലാടഗുരു ക്ഷേത്രം')}</h1>
@@ -145,20 +155,26 @@ export function render(lang: Lang,page:Page='home'){
           <p className="chant" lang="ml">{invocation}</p>
         </div>
         <aside className="timeline reveal">
-          <img src="/offering-3.webp" alt={t('Lit brass lamp','തെളിയിച്ച നിലവിളക്ക്')} loading="lazy"/>
+          <Lotus/>
           <div><h3>{t('Temple milestones','ചരിത്രത്തിന്റെ നാഴികക്കല്ലുകൾ')}</h3>
             <ol>{milestones[lang].map(([year,detail])=><li key={year}><strong>{year}</strong><p>{detail}</p></li>)}</ol>
           </div>
         </aside>
       </section>
       <section className="wrap section" id="gallery">
-        <div className="heading reveal"><Lotus/><h2>{t('Devotional Gallery','ഭക്തിചിത്രങ്ങൾ')}</h2></div>
-        <div className="gallery">{gallery.map(([src,en,mal])=>
-          <a key={src} href={src} aria-haspopup="dialog"><img loading="lazy" src={src} alt={t(en,mal)}/><Expand size={18}/></a>)}
+        <div className="heading reveal"><Lotus/><h2>{t('Temple Gallery','ക്ഷേത്ര ഗാലറി')}</h2></div>
+        <div className="gallery">{gallery.map(([id,en,mal,duration])=>
+          <a key={id} href={'/temple/'+id+(duration?'.mp4':'.webp')} aria-haspopup="dialog"
+            aria-label={duration?t('Play video','വീഡിയോ കാണുക')+' · '+t(en,mal)+' · '+duration:undefined}>
+            <img loading="lazy" decoding="async" src={'/temple/'+id+'.webp'} alt={t(en,mal)}/>
+            {duration?<span className="duration"><Play fill="currentColor" size={14}/>{duration}</span>:<Expand size={18}/>}
+          </a>)}
         </div>
-        <dialog aria-label={t('Gallery','ഗാലറി')}><button className="close" aria-label={t('Close','അടയ്ക്കുക')}><X/></button>
-          <img alt=""/><div className="caption"><button aria-label={t('Previous','മുൻചിത്രം')}><ChevronLeft/></button>
-          <span aria-live="polite"/><button aria-label={t('Next','അടുത്ത ചിത്രം')}><ChevronRight/></button></div>
+        <dialog aria-label={t('Gallery','ഗാലറി')}>
+          <button className="close" aria-label={t('Close','അടയ്ക്കുക')}><X/></button>
+          <img alt=""/><video hidden controls playsInline preload="none"/>
+          <div className="caption"><button aria-label={t('Previous','മുമ്പത്തേത്')}><ChevronLeft/></button>
+            <span aria-live="polite"/><button aria-label={t('Next','അടുത്തത്')}><ChevronRight/></button></div>
         </dialog>
       </section>
       <section className="support" id="donate">
