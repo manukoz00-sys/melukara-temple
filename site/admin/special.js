@@ -1,4 +1,5 @@
 import {element} from '../media.js';
+import {trashButtons,changeTrash} from './trash.js';
 const $=id=>document.getElementById(id);
 const keys=['date','time','ml','en','noteMl','note','sponsor'];
 const field=key=>$('special'+key[0].toUpperCase()+key.slice(1));
@@ -15,7 +16,7 @@ export function createSpecial(api){
   const form=$('specialForm'),list=$('specialList'),editor=$('specialEditor');
   const status=$('specialStatus'),error=$('specialError'),items=$('specialItems');
   let version=0,record=null,saving=false,initial='',preview=null;
-  const monthChoice=$('monthlyChoice'),search=$('findPooja');
+  const monthChoice=$('monthlyChoice'),search=$('findPooja'),view=$('poojaView');
   let calendar=false,months=[],rows=[];
   const path=()=>calendar?'admin/calendar':'admin/special';
   const monthly=value=>months.find(m=>m.ml===value?.trim().replace(/\s+/g,' ').normalize());
@@ -46,7 +47,7 @@ export function createSpecial(api){
   function syncMonth(){
     const month=monthly(monthChoice.value);
     field('ml').readOnly=!!month;
-    $('monthlyHelp').textContent=month?'Monthly sponsor · '+month.sponsor:
+    $('monthlyHelp').textContent=month?'Monthly sponsor · '+(month.sponsor||'Unassigned'):
       'Choose a month for Masapooja, or keep Regular pooja for a festival or other event.';
   }
   monthChoice.onchange=()=>{
@@ -62,6 +63,7 @@ export function createSpecial(api){
   };
   function edit(item){
     record=item;
+    $('deletePooja').hidden=!item;
     field('date').min=today();
     for(const key of keys)field(key).value=item?.[key]||'';
     monthChoice.value=monthly(item?.ml)?.ml||'';
@@ -71,12 +73,33 @@ export function createSpecial(api){
     $('publishSpecial').textContent=item?.published?'Publish changes':calendar?'Publish pooja':'Publish special pooja';
     list.hidden=true;editor.hidden=false;showPreview(false);
   }
+  async function trash(item,action,title){
+    if(saving)return;
+    const current=version;
+    saving=view.disabled=$('addSpecial').disabled=$('reloadSpecial').disabled=true;
+    items.inert=editor.inert=true;
+    try{
+      const message=await changeTrash(api,path(),item,action,title);
+      if(message&&current===version){
+        const next=action==='restore'?(item.date<today()?'past':'upcoming'):view.value;
+        await load(message,calendar,next);
+        status.scrollIntoView({block:'nearest'});
+      }
+    }catch(err){
+      if(current===version){const notice=editor.hidden?status:error;notice.textContent=err.message;notice.scrollIntoView({block:'nearest'})}
+    }finally{
+      saving=false;items.inert=editor.inert=false;
+      if(current===version)view.disabled=$('addSpecial').disabled=$('reloadSpecial').disabled=false;
+    }
+  }
   function render(item){
     const card=element('div'),top=element('div'),info=element('div');
     card.className='textCard';top.className='titlebar';
     const heading=element('h2',item.ml);heading.lang='ml';
     const state=element('div'),badge=element('span',item.published?'Published':'Draft');
     state.className='state';
+    if(view.value==='trash')badge.textContent='In Trash';
+    else if(view.value==='past'&&item.published)badge.textContent='Past';
     if(!item.published)badge.className='hidden';
     state.append(badge);info.append(state,heading);
     if(item.en)info.append(element('p',item.en));
@@ -86,7 +109,10 @@ export function createSpecial(api){
     const button=element('button','Edit');button.className='btn reload';
     button.setAttribute('aria-label','Edit '+item.ml+' · '+when(item));
     button.onclick=()=>edit(item);
-    top.append(info,button);card.append(top);return card;
+    const title=item.ml+' · '+when(item);
+    const actions=trashButtons(view.value==='trash',title,action=>trash(item,action,title));
+    if(view.value!=='trash')actions.prepend(button);
+    top.append(info,actions);card.append(top);return card;
   }
   function renderList(message=''){
     const query=search.value.trim().toLowerCase().normalize();
@@ -101,12 +127,14 @@ export function createSpecial(api){
       items.append(render(item));
     }
     status.textContent=message||(filtered.length?'':query?'No matching poojas. Clear the search to see all dates.':
+      view.value==='trash'?'Trash is empty.':view.value==='past'?'No past poojas.':
       calendar?'No upcoming regular poojas.':'No upcoming special poojas. Choose “Add special pooja” to announce one.');
   }
   search.oninput=()=>renderList();
-  async function load(message='',regular=calendar){
+  async function load(message='',regular=calendar,scope='upcoming'){
     clear();
     calendar=regular;
+    view.value=scope;
     const current=version;
     $('scheduleLabel').textContent=calendar?'പൂജാ കലണ്ടർ':'വിശേഷാൽ പൂജകൾ';
     $('scheduleHeading').textContent=calendar?'Calendar':'Special poojas';
@@ -119,7 +147,7 @@ export function createSpecial(api){
     $('reloadSpecial').disabled=$('addSpecial').disabled=search.disabled=true;
     status.textContent=message||'Loading poojas…';
     try{
-      const result=await api(path());
+      const result=await api(path()+(scope==='upcoming'?'':'/'+scope));
       if(current!==version)return;
       rows=calendar?result.rows:result;
       months=calendar?result.months:[];
@@ -129,7 +157,7 @@ export function createSpecial(api){
       $('addSpecial').disabled=search.disabled=false;
     }catch(err){
       if(current===version)status.textContent=message+' '+err.message+' Use Refresh list to try again.';
-    }finally{if(current===version)$('reloadSpecial').disabled=false}
+    }finally{if(current===version)view.disabled=$('reloadSpecial').disabled=false}
   }
   function valid(){
     field('date').min=today();
@@ -184,9 +212,12 @@ export function createSpecial(api){
       saving=false;controls.forEach(node=>node.disabled=false);
     }
   }
+  $('deletePooja').onclick=()=>{
+    if(record&&mayLeave())trash(record,'delete',record.ml+' · '+when(record));
+  };
   $('addSpecial').onclick=()=>edit(null);
   $('cancelSpecial').onclick=()=>{if(mayLeave()){reset();$('addSpecial').focus()}};
-  $('reloadSpecial').onclick=()=>load();
+  view.onchange=$('reloadSpecial').onclick=()=>load('',calendar,view.value);
   $('draftSpecial').onclick=()=>save(false);
   $('publishSpecial').onclick=()=>save(true);
   $('backSpecial').onclick=()=>{preview=null;showPreview(false)};

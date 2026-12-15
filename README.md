@@ -6,6 +6,18 @@ The Netlify site uses manual releases. [Malayalam](https://www.ammesharanam.onli
 
 See the [website recovery guide](ops/RECOVERY.md) for alerts, usage limits, rollback and verification.
 
+## Delete entries and recover mistakes
+
+In [Temple admin](https://www.ammesharanam.online/admin/), choose **Delete** beside the item and confirm its name and date. Deleted calendar entries and gallery listings leave the public site when the page refreshes. Each tab has its own recovery controls.
+
+| Tab | Find a deleted item | Recovery |
+| --- | --- | --- |
+| Calendar or Special poojas | **View → Trash** | **Restore** returns it as a draft. Past dates appear under **Past**. |
+| Gallery | **Visibility → Trash** | **Restore** returns it to **Hidden**. Publish it again when ready. |
+| Website content | **Delete → Preview changes → Publish changes** | Discard before publishing or use **Restore previous version** and publish again. One previous version is retained per section. |
+
+Trash keeps entries until you restore them or confirm **Delete permanently**. For uploaded media, permanent deletion frees gallery storage. Original files bundled with the site, independent slideshow images, external YouTube videos and previously downloaded copies are unaffected. Deleting a content row changes the published text. Source defaults remain in the static fallback. For a named field such as a sponsor, **Add text** reopens the same slot.
+
 ## Add or change a special pooja
 
 Open [Special poojas](https://www.ammesharanam.online/admin/#special) and use the existing Temple admin login. Choose **Add special pooja** or **Edit** beside an upcoming announcement. Enter a date and Malayalam name. The time is in IST. An English name, public sponsor and notes in both languages are optional. Save a private draft or choose **Preview → Publish special pooja**. For a published announcement, use **Edit → Preview → Publish changes** to update it, or **Edit → Unpublish** to move it back to drafts.
@@ -37,7 +49,7 @@ Open [Temple admin](https://www.ammesharanam.online/admin/) in a top-level brows
 
 Choose **Gallery**. Use **Add media** or select an existing card. Choose a file or paste a YouTube video URL. Add at least one caption and an optional album. Select **Show in the public gallery** to publish, or leave it unchecked for a draft. To remove an item from the listing, uncheck the box and save. To replace a picture, open its card and change **Media source**. Changes show up on the next page load without a deployment. The homepage slideshow is independent.
 
-The gallery allows 300 MiB of new uploads including thumbnails, with an 8 MiB per-file limit after photo resizing. Hidden files count. Replacing a file frees the old file's allowance. Original site assets are still available by their original URLs. Hiding a listing cannot revoke downloaded copies, YouTube links or previously public static URLs.
+The gallery allows 300 MiB of new uploads including thumbnails, with an 8 MiB per-file limit after photo resizing. Hidden files and files in Trash count. Replacing a file frees the old file's allowance. Original site assets are still available by their original URLs. Hiding a listing cannot revoke downloaded copies, YouTube links or previously public static URLs.
 
 Only the Neon project owner should recover access. In the Neon SQL Editor on main, the following command invalidates the existing session and password and generates a fresh setup code. Use only if the password is lost.
 
@@ -48,7 +60,7 @@ UPDATE public.gallery_admin SET setup_code=gen_random_uuid(), password_hash=NULL
 
 Website content and the gallery share the Neon function named `gallery`. Run `node gallery-backend/bundle.mjs` and deploy `dist-gallery/index.mjs` as the root of a Node 24 function ZIP. For an empty database only, `node gallery-backend/seed.mjs` prints the schema and initial public records. Never seed over edited gallery items. Keep the function URL in `site/media.js` and `site/headers` in sync. The browser receives no database credentials.
 
-On a previously installed gallery database, apply only `gallery-backend/content.sql` before upgrading the function. The public site loads published edits from `/content/<page>` on page load and when returning to a tab. The original HTML remains the fallback if JavaScript or Neon is unavailable. Rebuild the function and site together when changing section definitions or fallback copy. Published rows in `temple_content` take priority over source defaults.
+For a previous installation with the calendar and gallery, apply `gallery-backend/trash.sql` before upgrading both functions. Older installations also need `gallery-backend/content.sql` for the content editor. The public site loads published edits from `/content/<page>` on page load and when returning to a tab. The original HTML remains the fallback if JavaScript or Neon is unavailable. Rebuild the function and site together when changing section definitions or fallback copy. Published rows in `temple_content` take priority over source defaults.
 
 ## Developer notes
 

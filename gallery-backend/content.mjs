@@ -51,8 +51,10 @@ export async function publish(pool,id,input,fail){
   if(!group)fail('Unknown section.',404);
   const {revision,rows}=input??{};
   if(!Number.isSafeInteger(revision)||revision<0||!Array.isArray(rows)||
-    (group.max?rows.length<1||rows.length>group.max:rows.length!==group.rows.length))fail('Check section and row count.');
+    (group.max?(!rows.length&&input.allowEmpty!==true)||rows.length>group.max:rows.length!==group.rows.length))fail('Check section and row count.');
   const clean=rows.map(row=>{
+    // Preserve the position of named entries, such as a month, after deleting the text.
+    if(!group.max&&Array.isArray(row)&&!row.length)return [];
     if(!Array.isArray(row)||row.length!==group.fields.length)fail('Check the required fields.');
     return row.map((text,i)=>{
       const [label,,max]=group.fields[i];

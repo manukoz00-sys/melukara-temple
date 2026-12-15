@@ -64,6 +64,7 @@
         <p id="scheduleHelp"></p>
         <label id="calendarFilter" hidden>Find a pooja by name, month or year<input type="search" id="findPooja" placeholder="ധനു, Dhanu, 2027…"></label>
         <div class="tools">
+          <label class="viewPicker">View<select id="poojaView"><option value="upcoming">Upcoming</option><option value="past">Past</option><option value="trash">Trash</option></select></label>
           <button class="back" id="reloadSpecial">Refresh list</button>
           <a class="back" href="/#next-heading" target="_blank" rel="noopener">Homepage ↗</a>
           <a class="back" href="/calendar/" target="_blank" rel="noopener">Calendar ↗</a>
@@ -90,6 +91,7 @@
           </div>
           <div class="savebar">
             <button class="back" type="button" id="cancelSpecial">Cancel</button>
+            <button type="button" class="btn danger" id="deletePooja" hidden>Delete</button>
             <button class="btn reload" type="button" id="draftSpecial">Save draft</button>
             <button class="btn dark" type="submit">Preview</button>
           </div>
@@ -110,7 +112,7 @@
         <h1>Website content</h1>
         <a class="back" id="publicPage" target="_blank" rel="noopener" hidden>View page ↗</a>
       </div>
-      <p>Edit Malayalam and English separately. Preview your changes before publishing.</p>
+      <p>Edit Malayalam and English separately. Deletions take effect after you preview and publish.</p>
       <p id="loadStatus" role="status"></p>
       <button id="retryText" class="btn reload" hidden>Try again</button>
       <div id="workspace" hidden>
@@ -151,7 +153,7 @@
       <p id="summary"></p>
       <div class="filters">
         <label>Search<input id="search" type="search" placeholder="Caption or album"></label>
-        <label>Visibility<select id="visibility"><option value="">All items</option><option value="live">Published</option><option value="hidden">Hidden</option></select></label>
+        <label>Visibility<select id="visibility"><option value="">All active items</option><option value="live">Published</option><option value="hidden">Hidden</option><option value="trash">Trash</option></select></label>
         <button class="btn reload" id="reload">Refresh</button>
       </div>
       <p id="message" role="status"></p>
@@ -180,7 +182,7 @@
           <datalist id="names"></datalist>
           <label class="check"><input type="checkbox" id="publish"> Show in the public gallery</label>
           <p id="editStatus" role="alert"></p>
-          <div class="tools"><button type="submit" id="save" class="btn dark">Save changes</button><button type="button" id="cancel" class="btn reload">Cancel</button></div>
+          <div class="tools"><button type="submit" id="save" class="btn dark">Save changes</button><button type="button" id="cancel" class="btn reload">Cancel</button><button type="button" id="deleteMedia" class="btn danger" hidden>Delete</button></div>
         </div>
       </form>
     </section>

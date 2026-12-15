@@ -159,6 +159,81 @@ test('Owner activation, media, drafts, captions, albums, replacement, sessions a
   edit.delete('youtube');edit.set('version','1');
   assert.equal((await call('/admin/items/'+initial[0].id,edit,token)).status,200);
   assert.equal((await list())[1].original,'main');
+  await t.test('Calendar and special poojas have separate trash, restore to draft and allow explicit purge',async()=>{
+    for(const area of ['calendar','special']){
+      const root='/admin/'+area,trash=root+'/trash',other='/admin/'+(area==='calendar'?'special':'calendar')+'/trash';
+      const entries=async url=>{const data=await read(url,null,token);return data.rows||data};
+      const entry=await read(root,JSON.stringify({date:'2099-09-20',ml:'പരീക്ഷണം '+area,published:true}),token);
+      const change=(action,{id,version},url=trash,auth=token)=>call(url,JSON.stringify({id,version,action}),auth);
+      const visible=async()=> (await db.query(query)).rows.some(row=>row.ml===entry.ml);
+      assert.ok(await visible());
+      assert.equal((await call(trash)).status,401);
+      assert.equal((await change('delete',entry,trash,null)).status,401);
+      assert.equal((await change('delete',entry,other)).status,409);
+      assert.equal((await change('purge',entry)).status,409);
+      assert.equal((await change('delete',entry)).status,200);
+      assert.equal(await visible(),false);
+      assert.ok(!(await entries(root)).some(r=>r.id===entry.id));
+      const [deleted]=await entries(trash);
+      assert.equal(deleted.id,entry.id);
+      assert.equal((await change('purge',entry)).status,409);
+      assert.equal((await call(root,JSON.stringify({...deleted,published:true}),token)).status,409);
+      assert.equal((await change('restore',deleted)).status,200);
+      assert.equal(await visible(),false);
+      const restored=(await entries(root)).find(r=>r.id===entry.id);
+      assert.equal(restored.published,false);
+      assert.equal((await change('delete',restored)).status,200);
+      assert.equal((await change('purge',(await entries(trash))[0])).status,200);
+      assert.deepEqual(await entries(trash),[]);
+    }
+    await db.exec("INSERT INTO upcoming_poojas(pooja_date,malayalam) VALUES ('2020-04-12','പഴയത്')");
+    const [past]=(await read('/admin/calendar/past',null,token)).rows;
+    assert.equal(past.ml,'പഴയത്');
+    assert.equal((await call('/admin/calendar/trash',JSON.stringify({...past,action:'delete'}),token)).status,200);
+    assert.deepEqual((await read('/admin/calendar/past',null,token)).rows,[]);
+  });
+  await t.test('Gallery trash revokes public media, retains storage until permanent deletion and blocks stale actions',async()=>{
+    const url='/admin/items/trash';
+    const change=(action,{id,version},auth=token)=>call(url,JSON.stringify({action,id,version}),auth);
+    const library=()=>read('/admin/items',null,token);
+    form.set('published','true');
+    const item=await read('/admin/items',form,token);
+    const original=(await library()).items.find(row=>row.id===item.id);
+    const media='/media/'+original.id+'/'+original.version+'/full';
+    assert.equal((await call(media)).status,200);
+    assert.equal((await change('delete',original,null)).status,401);
+    assert.equal((await change('purge',original)).status,409);
+    assert.equal((await change('delete',original)).status,200);
+    assert.equal((await call(media)).status,404);
+    assert.ok(!(await list()).some(row=>row.id===original.id));
+    assert.equal((await read('/')).trash,undefined);
+    const [deleted]=(await library()).trash;
+    assert.equal(deleted.bytes,original.bytes);
+    assert.equal((await change('restore',deleted)).status,200);
+    assert.equal((await change('purge',deleted)).status,409);
+    const restored=(await library()).items.find(row=>row.id===original.id);
+    assert.equal(restored.published,false);
+    assert.equal((await change('delete',restored)).status,200);
+    assert.equal((await change('purge',(await library()).trash[0])).status,200);
+    assert.equal((await library()).trash.length,0);
+    assert.equal((await db.query('SELECT id FROM gallery_items WHERE id=$1',[original.id])).rows.length,0);
+  });
+  await t.test('Deleting a fixed field leaves other months intact and the last list entry can be removed',async()=>{
+    const groups=await read('/admin/content',null,token);
+    for(const group of groups){
+      const rows=group.max?[]:group.rows.map((r,i)=>i===0?[]:r);
+      const update=async(data,revision)=>read('/admin/content/'+group.id,JSON.stringify({revision,rows:data,allowEmpty:true}),token);
+      const saved=await update(rows,group.revision);
+      assert.deepEqual(saved.previous,group.rows,group.id);
+      assert.deepEqual((await read('/content/'+group.page))[group.id],rows);
+      if(group.id==='sponsors'){
+        const {months}=await read('/admin/calendar',null,token);
+        assert.equal(months[0].sponsor,'');
+        assert.equal(months[1].sponsor,group.rows[1][0]);
+      }
+      assert.deepEqual((await update(saved.previous,saved.revision)).rows,group.rows);
+    }
+  });
   assert.equal((await call('/admin/logout','{}',token)).status,200);
   assert.equal((await call('/admin/items',null,token)).status,401);
   assert.ok((await read('/login',JSON.stringify({password}))).token);

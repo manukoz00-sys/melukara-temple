@@ -28,6 +28,7 @@
 - **Neon**. Review the project dashboard at 70% and take action by 90% of the monthly compute or outbound data allowance. Check storage at 70%, 85% and 95%. Keep an eye on Functions separately. Branch counters are early warnings and may differ from billed totals. Check the dashboard before making decisions. Avoid always-open calendar pages on unattended screens because an active page refreshes once a minute. Do not run frequent database keep-alive pings.
 - **Gallery**. Review storage at 210, 255 and 285 MiB of the 300 MiB application allowance. Keep a private backup of originals and captions. Replace bulky uploads with optimized photos or YouTube links. Hiding an upload prevents listing it but does not reclaim its space. The original static media and YouTube links do not count toward this upload allowance.
 - **Calendar**. Add confirmed dates when less than 45 days remain. Calendar updates need no Netlify release.
+- **Deleted entries**. Check the relevant [admin Trash or previous content version](../README.md#delete-entries-and-recover-mistakes) before considering database recovery.
 - **Data loss**. Stop editing and record the time of the last correct data immediately. Review Neon's available restore window promptly. Restore to a separate branch for inspection before any production change. Never reseed an edited gallery or overwrite the live database as a troubleshooting step. Keep independent private backups. Git does not contain later gallery uploads or live calendar edits.
 
 ## Roll back and verify

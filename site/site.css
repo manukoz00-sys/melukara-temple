@@ -445,3 +445,5 @@ dialog iframe{display:block;width:min(92vw,960px);min-height:0;aspect-ratio:16/9
 .calendar .events li.new-year{display:grid;grid-template-columns:auto minmax(0,1fr);row-gap:14px}
 .calendar .events .calendar-year{grid-column:1/-1;display:flex;align-items:center;gap:14px;font:700 1.35rem/1.4 DM,sans-serif;color:var(--ruby)}
 .calendar-year::after{content:"";height:1px;flex:1;background:#d2ad73}
+.about:has(.timeline[hidden]),.worship:has(>div[hidden]),.committee:has(>section[hidden]),.patrons:has(>div[hidden]){grid-template-columns:1fr}
+.committee:not(:has(>section:not([hidden]))),.patrons:not(:has(>div:not([hidden]))){display:none}

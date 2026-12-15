@@ -31,6 +31,7 @@ export async function monitor({full=true,request=fetch,pause=delay}={}){
     ['Home','/', ['id="next-two"','id="gallery"','ഭദ്രകാളി']],
     ['Calendar page','/calendar/',['id="calendar-list"','പൂജാ കലണ്ടർ']],
     ['Admin sign-in','/admin/',['id="login"','Set up access','id="showSpecial"','id="showCalendar"']],
+    ['Trash controls','/admin/trash.js',['trashButtons','changeTrash']],
     ['Special pooja editor','/admin/special.js',['createSpecial','admin/special','admin/calendar']],
     ['Site script','/site.js',['mountCalendar','mountGallery']],
     ['Admin script','/admin/admin.js',['admin/items','setup']],
@@ -57,7 +58,7 @@ export async function monitor({full=true,request=fetch,pause=delay}={}){
     }),probe('Website text',async()=>{
       const data=await read(gallery+'content/poojas');
       check(data&&typeof data==='object'&&!Array.isArray(data)&&
-        Object.entries(data).every(([key,rows])=>['offerings','poojas','annual','sponsors'].includes(key)&&Array.isArray(rows)&&rows.length),
+        Object.entries(data).every(([key,rows])=>['offerings','poojas','annual','sponsors'].includes(key)&&Array.isArray(rows)),
         'Unexpected public text response');
     }),probe('Gallery feed',async()=>{
       const {items}=await read(gallery);

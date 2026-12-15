@@ -113,7 +113,7 @@ async function save(req,pool,id){
   let sql='INSERT INTO public.gallery_items ('+columns.join()+') VALUES ('+params.join()+')';
   if(id){
     sql='UPDATE public.gallery_items SET version=version+1,'+columns.map((c,i)=>c+'='+params[i]).join()+
-      ' WHERE id=$'+values.push(id)+' AND version=$'+values.push(Number(field('version',10)));
+      ' WHERE deleted_at IS NULL AND id=$'+values.push(id)+' AND version=$'+values.push(Number(field('version',10)));
   }
   const conn=await pool.connect();
   try{
@@ -130,7 +130,7 @@ async function save(req,pool,id){
 }
 async function media(req,pool,id,version,thumb,admin){
   const column=thumb?'preview':'content';
-  const {rows:[asset]}=await pool.query('SELECT '+column+' AS body,mime FROM public.gallery_items WHERE id=$1 AND version=$2 AND (published OR $3) AND content IS NOT NULL',[id,version,admin]);
+  const {rows:[asset]}=await pool.query('SELECT '+column+' AS body,mime FROM public.gallery_items WHERE id=$1 AND version=$2 AND ((published AND deleted_at IS NULL) OR $3) AND content IS NOT NULL',[id,version,admin]);
   if(!asset)fail('Media unavailable.',404);
   const bytes=asset.body;
   const h={...headers,'Content-Type':thumb?format(bytes):asset.mime,'Accept-Ranges':'bytes',
@@ -144,6 +144,31 @@ async function media(req,pool,id,version,thumb,admin){
   }
   return new Response(bytes,{headers:h});
 }
+// Only a second, explicit request against the current trashed version can erase a record.
+async function changeTrash(req,pool,area){
+  const payload=await bounded(req,1024);
+  let input;
+  try{input=JSON.parse(payload.toString())}catch{fail('Invalid action.')}
+  const {id,version,action}=input??{};
+  if(!['delete','restore','purge'].includes(action))fail('Choose a valid action.');
+  const gallery=area==='items';
+  if(gallery){
+    if(typeof id!=='string'||!uuid.test(id)||!Number.isInteger(version)||version<1||version>2147483647)fail('Invalid gallery entry.');
+  }else if(!Number.isInteger(id)||id<1||id>2147483647||typeof version!=='string'||!/^\d{1,10}$/.test(version)){
+    fail('Invalid calendar entry.');
+  }
+  const table=gallery?'public.gallery_items':'public.upcoming_poojas';
+  const where=gallery?'id=$1 AND version=$2':'id=$1 AND xmin::text=$2 AND special=$3';
+  const args=gallery?[id,version]:[id,version,area==='special'];
+  const state=action==='delete'?'deleted_at IS NULL':'deleted_at IS NOT NULL AND NOT published';
+  const mutation=action==='purge'?'DELETE FROM '+table:
+    'UPDATE '+table+' SET published=false,deleted_at='+(action==='delete'?'now()':'NULL')+
+      (gallery?',version=version+1':'');
+  const {rows}=await pool.query(mutation+' WHERE '+where+' AND '+state+' RETURNING id',args);
+  if(!rows.length)fail('Entry changed or no longer available. Refresh before trying again.',409);
+  return json({ok:true});
+}
+
 export async function handle(req,pool=db){
   try{
     const origin=req.headers.get('origin');
@@ -154,6 +179,10 @@ export async function handle(req,pool=db){
     if(!get&&req.method!=='POST')fail('Unsupported method.',405);
     const admin=path.startsWith('/admin/');
     const session=admin?await authorize(req,pool):null;
+    const trash=/^\/admin\/(items|calendar|special)\/trash$/.exec(path);
+    if(trash&&!get)return await changeTrash(req,pool,trash[1]);
+    const history=/^\/admin\/(calendar|special)\/(trash|past)$/.exec(path);
+    if(get&&history)return json(await listPoojas(pool,history[1]==='special',history[2]));
     if(path==='/admin/special'||path==='/admin/calendar'){
       const special=path==='/admin/special';
       if(get)return json(await listPoojas(pool,special));
@@ -180,8 +209,10 @@ export async function handle(req,pool=db){
       return json({ok:true});
     }
     if(get && (path==='/'||path==='/admin/items')){
-      const {rows}=await pool.query('SELECT '+fields+' FROM public.gallery_items '+(admin?'':'WHERE published ')+'ORDER BY position DESC');
-      return json({items:rows,capacity});
+      const {rows}=await pool.query('SELECT '+fields+(admin?',deleted_at IS NOT NULL AS trashed':'')+
+        ' FROM public.gallery_items '+(admin?'':'WHERE published AND deleted_at IS NULL ')+'ORDER BY position DESC');
+      return json({items:admin?rows.filter(r=>!r.trashed):rows,capacity,
+        ...(admin?{trash:rows.filter(r=>r.trashed)}:{})});
     }
     const asset=/^\/(?:admin\/)?media\/([a-f0-9-]{36})\/(\d{1,9})\/(preview|full)$/.exec(path);
     if(get&&asset&&uuid.test(asset[1]))return await media(req,pool,asset[1],asset[2],asset[3]==='preview',admin);

@@ -1,5 +1,6 @@
 CREATE TABLE public.upcoming_poojas (
   id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  deleted_at timestamptz,
   pooja_date date NOT NULL CHECK (pooja_date BETWEEN '2020-01-01' AND '2199-12-31'),
   malayalam varchar(160) NOT NULL CHECK (length(btrim(malayalam)) > 0),
   english varchar(160),

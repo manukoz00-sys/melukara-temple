@@ -9,13 +9,14 @@ const fields=`id, xmin::text AS version, to_char(pooja_date,'YYYY-MM-DD') AS dat
   to_char(time_ist,'HH24:MI') AS time, malayalam AS ml, english AS en, note_ml AS "noteMl",
   note_en AS note, special_sponsor AS sponsor, published`;
 
-export async function listPoojas(pool,special){
+export async function listPoojas(pool,special,view='upcoming'){
   const {rows}=await pool.query(`SELECT `+fields+` FROM public.upcoming_poojas
-    WHERE special=$1 AND pooja_date >= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kolkata')::date
-    ORDER BY pooja_date, time_ist NULLS LAST, id`,[special]);
+    WHERE special=$1 AND CASE WHEN $2='trash' THEN deleted_at IS NOT NULL
+    ELSE deleted_at IS NULL AND (pooja_date < (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kolkata')::date)=($2='past') END
+    ORDER BY pooja_date, time_ist NULLS LAST, id`,[special,view]);
   if(special)return rows;
   const copy=await readSections(pool,'calendar');
-  return {rows,months:months.map((m,i)=>({...m,sponsor:copy.sponsors?.[i]?.[0]??m.sponsor}))};
+  return {rows,months:months.map((m,i)=>({...m,sponsor:copy.sponsors ? (copy.sponsors[i]?.[0]||'') : m.sponsor}))};
 }
 
 export async function savePooja(pool,input,fail,special){
@@ -49,7 +50,7 @@ export async function savePooja(pool,input,fail,special){
       const monthly=months.find(m=>m.ml===normalized(ml));
       if(monthly)args[2]=monthly.ml;
       const candidates=await conn.query(`SELECT malayalam,to_char(pooja_date,'YYYY-MM-DD') AS date
-        FROM public.upcoming_poojas WHERE NOT special AND published AND id<>$1
+        FROM public.upcoming_poojas WHERE deleted_at IS NULL AND NOT special AND published AND id<>$1
         AND CASE WHEN $2::boolean THEN
           pooja_date BETWEEN $3::date - interval '6 months' AND $3::date + interval '6 months'
         ELSE pooja_date=$3::date AND time_ist IS NOT DISTINCT FROM $4::time END`,
@@ -63,7 +64,7 @@ export async function savePooja(pool,input,fail,special){
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING `+fields,args):
       await conn.query(`UPDATE public.upcoming_poojas SET pooja_date=$1,time_ist=$2,
         malayalam=$3,english=$4,note_ml=$5,note_en=$6,special_sponsor=$7,published=$8
-        WHERE special=$9 AND id=$10 AND xmin::text=$11 RETURNING `+fields,[...args,id,version]);
+        WHERE deleted_at IS NULL AND special=$9 AND id=$10 AND xmin::text=$11 RETURNING `+fields,[...args,id,version]);
     if(!result.rows.length)fail('The pooja changed. Copy your edits, refresh the list and try again.',409);
     await conn.query('COMMIT');
     return result.rows[0];

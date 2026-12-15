@@ -6,7 +6,7 @@ const clone=rows=>rows.map(row=>row.slice());
 const jump=node=>{node.focus({preventScroll:true});node.scrollIntoView({block:'start'})};
 
 export function createEditor(api){
-  let groups=[],section=null,rows=[],generation=0,saving=false;
+  let groups=[],section=null,rows=[],positions=[],generation=0,saving=false;
   const dirty=()=>section&&!same(rows,section.rows);
   const mayLeave=()=>!saving&&(!dirty()||window.confirm('Discard unpublished changes to '+section.title+'?'));
   window.addEventListener('beforeunload',event=>{
@@ -14,7 +14,7 @@ export function createEditor(api){
   });
 
   function clear(){
-    generation++;groups=[];section=null;rows=[];
+    generation++;groups=[];section=null;rows=[];positions=[];
     $('workspace').hidden=$('publicPage').hidden=$('retryText').hidden=true;
     for(const id of ['textRows','differences','sectionChoice','loadStatus','publishStatus','textNotice'])$(id).replaceChildren();
   }
@@ -39,7 +39,7 @@ export function createEditor(api){
   function choose(id){
     if(!mayLeave()){$('sectionChoice').value=section.id;return}
     section=groups.find(s=>s.id===id);
-    rows=clone(section.rows);
+    rows=clone(section.rows);positions=rows.map((_,i)=>i);
     $('sectionChoice').value=id;
     for(const key of ['offerings','history'])$(key).setAttribute('aria-pressed',String(key===id));
     $('publicPage').href=section.page==='home'?(['history','milestones'].includes(id)?'/#about':'/'):'/'+section.page+'/';
@@ -65,20 +65,33 @@ export function createEditor(api){
       const card=element('div'),top=element('div'),fields=element('div');
       card.className='textCard';top.className='titlebar';fields.className='fieldGrid';
       top.append(element('strong',label(i)));
+      const tools=element('div');tools.className='rowTools';
+      top.append(tools);
+      if(!row.length){
+        tools.append(rowButton('Add text',false,()=>{
+          rows[i]=section.rows[i].length?section.rows[i].slice():section.fields.map(()=>'');
+          redraw(i);
+        }));
+        card.append(top,element('p',section.rows[i].length?'Marked for deletion. Preview and publish to remove it.':'No text published.'));
+        return card;
+      }
       if(section.max){
-        const tools=element('div');tools.className='rowTools';
         function move(j){
           [rows[i],rows[j]]=[rows[j],rows[i]];
+          [positions[i],positions[j]]=[positions[j],positions[i]];
           redraw(j);
         }
         tools.append(rowButton('↑ Up',i===0,()=>move(i-1)),
-          rowButton('↓ Down',i===rows.length-1,()=>move(i+1)),
-          rowButton('Remove',rows.length===1,()=>{
-            if(row.some(Boolean)&&!window.confirm('Remove '+label(i)+' from this draft?'))return;
-            rows.splice(i,1);redraw(Math.min(i,rows.length-1));
-          }));
-        top.append(tools);
+          rowButton('↓ Down',i===rows.length-1,()=>move(i+1)));
       }
+      const remove=rowButton('Delete',false,()=>{
+        if(!window.confirm('Delete '+label(i)+' “'+row[0].slice(0,90)+'”? The website changes only after you publish.'))return;
+        if(section.max){rows.splice(i,1);positions.splice(i,1)}
+        else rows[i]=[];
+        redraw(Math.min(i,rows.length-1));
+        $('textNotice').textContent='Deletion pending. Preview and publish to apply, or discard changes to undo.';
+      });
+      remove.className='danger';tools.append(remove);
       section.fields.forEach(([name,lang,max],j)=>{
         const wrapper=element('label',name),field=element(max>240?'textarea':'input');
         field.lang=lang;field.maxLength=max;field.required=true;
@@ -93,7 +106,7 @@ export function createEditor(api){
       card.append(top,fields);return card;
     }));
     updateButtons();
-    if(index!==undefined)jump($('textRows').children[index].querySelector('input,textarea'));
+    if(index!==undefined)jump($('textRows').children[index]?.querySelector('input,textarea,button:only-child')||$('addRow'));
   }
   function edit(message=''){
     $('review').hidden=true;$('textForm').hidden=false;
@@ -106,15 +119,16 @@ export function createEditor(api){
   }
   $('addRow').onclick=()=>{
     rows.push(section.fields.map(()=>''));
+    positions.push(-1);
     redraw(rows.length-1);
   };
   $('discardText').onclick=()=>{
     if(!mayLeave())return;
-    rows=clone(section.rows);edit('Changes discarded.');jump($('sectionTitle'));
+    rows=clone(section.rows);positions=rows.map((_,i)=>i);edit('Changes discarded.');jump($('sectionTitle'));
   };
   $('restoreText').onclick=()=>{
     if(!mayLeave())return;
-    rows=clone(section.previous);
+    rows=clone(section.previous);positions=rows.map((_,i)=>i);
     edit('Previous version loaded for review. Preview and publish to restore it on the website.');
     jump($('sectionTitle'));
   };
@@ -125,11 +139,17 @@ export function createEditor(api){
     if(!dirty()){edit('No changes to publish.');jump($('sectionTitle'));return}
     const diff=$('differences');
     diff.replaceChildren();
-    for(let i=0;i<Math.max(rows.length,section.rows.length);i++){
-      const before=section.rows[i],after=rows[i];
-      if(same(before,after))continue;
+    const changes=rows.map((after,i)=>({i,before:section.rows[positions[i]],after}));
+    section.rows.forEach((before,i)=>{
+      if(!positions.includes(i))changes.push({i,before,after:[]});
+    });
+    const reordered=positions.some((pos,n)=>pos>=0&&positions.slice(0,n).some(prev=>prev>pos));
+    for(const {i,before,after} of changes){
+      const moved=reordered&&positions[i]>=0&&positions[i]!==i&&after.length&&before?.length;
+      if(same(before,after)&&!moved)continue;
       const card=element('div');card.className='textCard';
-      card.append(element('strong',label(i)+(!before?' · Added':!after?' · Removed':'')));
+      card.append(element('strong',label(i)+(!after.length?' · Deleted':!before?.length?' · Added':moved?' · Moved from '+label(positions[i]):'')));
+      if(moved&&same(before,after))card.append(element('p',after[0]));
       section.fields.forEach(([name,lang],j)=>{
         if(before?.[j]===after?.[j])return;
         const pair=element('div');pair.className='fieldGrid';
@@ -154,10 +174,10 @@ export function createEditor(api){
     saving=true;controls.forEach(id=>$(id).disabled=true);
     $('publishStatus').textContent='Publishing…';
     try{
-      const result=await api('admin/content/'+section.id,JSON.stringify({revision:section.revision,rows}));
+      const result=await api('admin/content/'+section.id,JSON.stringify({revision:section.revision,rows,allowEmpty:!rows.length}));
       if(current!==generation)return;
       Object.assign(section,result);
-      rows=clone(section.rows);
+      rows=clone(section.rows);positions=rows.map((_,i)=>i);
       edit('Published. Open “View page” to check the live website.');jump($('sectionTitle'));
     }catch(err){
       if(current===generation){$('publishStatus').textContent=err.message;$('publishStatus').scrollIntoView({block:'center'})}

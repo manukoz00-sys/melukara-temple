@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS public.gallery_admin (
   attempts integer NOT NULL DEFAULT 0, window_start timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS public.gallery_items (
+  deleted_at timestamptz,
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   original text UNIQUE,
   kind text NOT NULL CHECK (kind IN ('photo','gif','video','youtube')),

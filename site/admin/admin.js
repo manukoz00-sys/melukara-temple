@@ -1,10 +1,11 @@
 import {endpoint,element,mediaUrl} from '../media.js';
 import {createEditor} from './content.js';
 import {createSpecial} from './special.js';
+import {trashButtons,changeTrash} from './trash.js';
 const $=id=>document.getElementById(id);
 const website=createEditor(api),special=createSpecial(api);
 let token='',setup=false,items=[],editing=null,previewUrl='',expiry;
-let urls=[],generation=0;
+let urls=[],generation=0,mediaBusy=false;
 function page(id){
   const calendar=id==='calendar';
   $('showCalendar').setAttribute('aria-pressed',String(calendar));
@@ -31,6 +32,7 @@ function clearCards(){
 function lock(reason=''){
   website.clear();special.clear();
   clearTimeout(expiry);token='';items=[];editing=null;
+  $('visibility').value=$('search').value='';
   clearCards();resetPreview();$('edit').reset();$('login').reset();$('names').replaceChildren();
   $('loginStatus').textContent=reason;page('gate');
 }
@@ -80,7 +82,7 @@ $('login').onsubmit=async e=>{
 function switchArea(id,load){
   const active=id==='calendar'||id==='special'?
     $(id==='calendar'?'showCalendar':'showSpecial').getAttribute('aria-pressed')==='true':!$(id).hidden;
-  if(active||!website.mayLeave()||!special.mayLeave())return;
+  if(active||mediaBusy||!website.mayLeave()||!special.mayLeave())return;
   clearCards();website.clear();special.clear();page(id);load();
 }
 $('showContent').onclick=()=>switchArea('content',website.load);
@@ -104,37 +106,63 @@ async function thumbnail(item,image,revision){
     image.src=URL.createObjectURL(data);urls.push(image.src);
   }catch{image.alt='Preview unavailable'}
 }
+async function removeMedia(item,action){
+  if(mediaBusy||!item)return;
+  mediaBusy=true;
+  const target=editing?$('editStatus'):$('message');
+  const current=token;
+  for(const id of ['library','editor','areas','logout'])$(id).inert=true;
+  try{
+    const message=await changeTrash(api,'admin/items',item,action,item.ml||item.en);
+    if(!message||current!==token)return;
+    if(editing)back();
+    if(action==='restore')$('visibility').value='hidden';
+    items=[];clearCards();
+    await refresh(message);
+    if(current===token)$('message').scrollIntoView({block:'nearest'});
+  }catch(err){
+    if(current===token){target.textContent=err.message;target.scrollIntoView({block:'nearest'})}
+  }finally{
+    mediaBusy=false;
+    for(const id of ['library','editor','areas','logout'])$(id).inert=false;
+  }
+}
 function render(){
   clearCards();
   const query=$('search').value.toLowerCase().trim(),filter=$('visibility').value;
   for(const item of items){
-    if(filter && item.published!==(filter==='live'))continue;
+    if(!!item.trashed!==(filter==='trash'))continue;
+    if(filter&&filter!=='trash'&&item.published!==(filter==='live'))continue;
     if(![item.ml,item.en,item.album].join(' ').toLowerCase().includes(query))continue;
-    const button=element('button'),state=element('div'),img=element('img');
-    button.className='card';button.onclick=()=>edit(item);
+    const card=element('div'),button=element(item.trashed?'div':'button'),state=element('div'),img=element('img');
+    card.className='card';button.className='cardBody';
+    if(!item.trashed)button.onclick=()=>edit(item);
     img.alt='';img.loading='lazy';
     thumbnail(item,img,generation);
-    const badge=element('span',item.published?'Published':'Hidden');
+    const badge=element('span',item.trashed?'In Trash':item.published?'Published':'Hidden');
     if(!item.published)badge.className='hidden';
-    state.className='state';state.append(badge,element('b','Edit →'));
+    state.className='state';state.append(badge);
+    if(!item.trashed)state.append(element('b','Edit →'));
     const caption=element('strong',item.ml||item.en);caption.lang=item.ml?'ml':'en';
     button.append(img,state,caption,element('small',[item.album,item.kind==='youtube'?'YouTube':item.kind.toUpperCase(),item.duration].filter(Boolean).join(' · ')));
-    $('cards').append(button);
+    card.append(button,trashButtons(item.trashed,item.ml||item.en,action=>removeMedia(item,action)));
+    $('cards').append(card);
   }
-  if(!$('cards').childElementCount)$('cards').append(element('p',items.length?'No matches. Try a different filter.':'Add your first gallery item.'));
+  if(!$('cards').childElementCount)$('cards').append(element('p',filter==='trash'&&!query?'Trash is empty.':items.length?'No matches. Try a different filter.':'Add your first gallery item.'));
 }
 async function refresh(message=''){
   $('message').textContent='Loading gallery…';
   try{
     const result=await api('admin/items');
-    items=result.items;
+    items=[...result.items,...(result.trash||[])];
     const used=items.reduce((sum,item)=>sum+item.bytes,0);
-    $('summary').textContent=items.length+' items · '+items.filter(i=>i.published).length+' published · '+(used/1048576).toFixed(1)+' of '+result.capacity/1048576+' MB uploaded';
-    $('names').replaceChildren(...[...new Set(items.map(i=>i.album).filter(Boolean))].map(name=>new Option(name,name)));
+    $('summary').textContent=result.items.length+' items · '+items.filter(i=>i.published).length+' published · '+(result.trash?.length||0)+' in Trash · '+(used/1048576).toFixed(1)+' of '+result.capacity/1048576+' MB used including Trash';
+    $('names').replaceChildren(...[...new Set(result.items.map(i=>i.album).filter(Boolean))].map(name=>new Option(name,name)));
     render();$('message').textContent=message;
   }catch(err){$('message').textContent=message+' '+err.message+' Use Refresh to try again.'}
 }
-$('search').oninput=render;$('visibility').onchange=render;
+$('search').oninput=render;$('visibility').onchange=()=>{$('search').value=$('message').textContent='';render()};
+$('deleteMedia').onclick=()=>removeMedia(editing,'delete');
 $('reload').onclick=()=>refresh();
 $('add').onclick=()=>edit(null);
 function ytID(){
@@ -181,6 +209,7 @@ function edit(item){
   editing=item;
   $('edit').reset();
   $('editTitle').textContent=item?'Edit media':'Add media';
+  $('deleteMedia').hidden=!item;
   $('source').options[0].disabled=!item;
   $('source').value=item?'keep':'file';
   for(const key of ['ml','en','album'])$(key).value=item?.[key]||'';
