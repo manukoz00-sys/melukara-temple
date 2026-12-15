@@ -1,3 +1,4 @@
+import {mountText} from './text.js';
 import {mountGallery} from './gallery.js';
 import {mountCalendar} from './events.js';
 
@@ -17,6 +18,7 @@ openSponsors();
 
 const list=document.querySelector('.events');
 if(list)mountCalendar(list);
+mountText();
 
 const copy=document.querySelector('#copy');
 if(copy){

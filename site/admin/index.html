@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Gallery admin · Puthuppallil Temple</title>
+  <title>Temple admin · Puthuppallil Temple</title>
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="./admin.css">
@@ -16,7 +16,7 @@
       <span lang="ml">പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി<small>ലാടഗുരു ക്ഷേത്രം • മേലുകര</small></span>
     </a>
     <div class="tools">
-      <a href="/#gallery" target="_blank" rel="noopener">View gallery ↗</a>
+      <a href="/" target="_blank" rel="noopener">View website ↗</a>
       <button hidden id="logout" class="btn outline">Sign out</button>
     </div>
   </div></header>
@@ -26,7 +26,8 @@
       <div class="shrine"><span lang="ml">അമ്മേ ശരണം</span></div>
       <div class="access">
         <div class="eyebrow">Puthuppallil temple</div>
-        <h1>Gallery admin</h1>
+        <h1>Temple admin</h1>
+        <p>Manage website text, offerings, history and gallery media.</p>
         <div class="tabs">
           <button id="signin" aria-pressed="true">Sign in</button>
           <button id="setup" aria-pressed="false">Set up access</button>
@@ -46,6 +47,48 @@
           <button class="btn dark" type="submit" id="enter">Sign in</button>
         </form>
         <p class="hint" id="hint">First visit? Choose <b>Set up access</b> to create your password.</p>
+      </div>
+    </section>
+    <div id="areas" class="tabs" role="group" aria-label="Manage" hidden>
+      <button id="showContent" aria-controls="content">Website content</button>
+      <button id="showGallery" aria-controls="library">Gallery</button>
+    </div>
+    <section id="content" hidden>
+      <div class="titlebar">
+        <h1>Website content</h1>
+        <a class="back" id="publicPage" target="_blank" rel="noopener" hidden>View page ↗</a>
+      </div>
+      <p>Edit Malayalam and English separately. Preview your changes before publishing.</p>
+      <p id="loadStatus" role="status"></p>
+      <button id="retryText" class="btn reload" hidden>Try again</button>
+      <div id="workspace" hidden>
+        <div class="choices">
+          <button id="offerings" class="btn reload"><span lang="ml">വഴിപാടുകൾ</span> Offerings</button>
+          <button id="history" class="btn reload"><span lang="ml">ചരിത്രം</span> History</button>
+          <label>All sections<select id="sectionChoice"></select></label>
+        </div>
+        <div class="titlebar">
+          <h2 id="sectionTitle" tabindex="-1"></h2>
+          <button id="restoreText" class="back" hidden>Restore previous version</button>
+        </div>
+        <p id="textHelp"></p>
+        <p id="textNotice" role="status"></p>
+        <form id="textForm" method="post">
+          <div id="textRows"></div>
+          <button type="button" class="btn reload" id="addRow">＋ Add item</button>
+          <div class="savebar">
+            <button type="button" class="back" id="discardText">Discard changes</button>
+            <button class="btn dark" type="submit" id="reviewText">Preview changes</button>
+          </div>
+        </form>
+        <div id="review" hidden>
+          <div id="differences"></div>
+          <p id="publishStatus" role="alert"></p>
+          <div class="savebar">
+            <button class="back" id="returnText">← Back to edit</button>
+            <button class="btn dark" id="publishText">Publish changes</button>
+          </div>
+        </div>
       </div>
     </section>
     <section id="library" hidden>

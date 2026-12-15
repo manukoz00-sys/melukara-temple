@@ -33,6 +33,8 @@ export async function monitor({full=true,request=fetch,pause=delay}={}){
     ['Admin sign-in','/admin/',['id="login"','Set up access']],
     ['Site script','/site.js',['mountCalendar','mountGallery']],
     ['Admin script','/admin/admin.js',['admin/items','setup']],
+    ['Content editor','/admin/content.js',['admin/content','createEditor']],
+    ['Public text script','/text.js',['mountText','applyText']],
     ['Gallery script','/gallery.js',['mountGallery']],
     ['Calendar script','/events.js',[calendar,'mountCalendar']],
     ['Gallery configuration','/media.js',[gallery]],
@@ -51,6 +53,11 @@ export async function monitor({full=true,request=fetch,pause=delay}={}){
       const rows=await read(calendar);
       check(Array.isArray(rows)&&rows.every(r=>/^\d{4}-\d{2}-\d{2}$/.test(r?.date)&&r.ml?.trim()),'Invalid calendar response');
       check(rows.length,'No upcoming dates. Check the published calendar.');
+    }),probe('Website text',async()=>{
+      const data=await read(gallery+'content/poojas');
+      check(data&&typeof data==='object'&&!Array.isArray(data)&&
+        Object.entries(data).every(([key,rows])=>['offerings','poojas','annual','sponsors'].includes(key)&&Array.isArray(rows)&&rows.length),
+        'Unexpected public text response');
     }),probe('Gallery feed',async()=>{
       const {items}=await read(gallery);
       check(Array.isArray(items)&&items.every(i=>i?.published===true&&i.id&&(i.ml||i.en)),'Unexpected gallery response');

@@ -67,3 +67,37 @@ button:disabled{opacity:.6;cursor:wait}
   #preview{aspect-ratio:16/10}
   .access{padding:22px}
 }
+#areas{margin:0 0 26px;font-size:1.15rem}
+#content h1{font-size:clamp(2rem,4.6vw,3.5rem)}
+#content .titlebar{flex-wrap:wrap;gap:8px}
+#content h2{font:700 clamp(1.15rem,2.4vw,1.55rem)/1.6 DM,ML,sans-serif;color:var(--ruby);scroll-margin:20px}
+#content :disabled{opacity:.5;cursor:default}
+.choices,.rowTools,.savebar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.choices{margin:18px 0 26px;align-items:end}
+.choices label{flex:1 1 340px;min-width:0;margin:0}
+.choices button{min-height:52px}
+.choices [aria-pressed=true]{background:var(--ruby);color:var(--paper);border-color:var(--ruby)}
+#loadStatus:not(:empty),#textNotice:not(:empty){margin:14px 0;background:#e5efdc;color:#305128;padding:12px;border-radius:8px}
+#textHelp{color:var(--muted)}
+.textCard{padding:16px 20px 22px;border-radius:14px;border:1px solid var(--line);background:var(--paper);margin:16px 0;overflow-wrap:anywhere}
+.textCard strong{font:700 1.05rem/1.6 DM,ML,sans-serif;color:var(--ruby)}
+.rowTools button{min-height:44px;padding-inline:5px;font-weight:700;color:var(--ruby)}
+.fieldGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+.fieldGrid label{font-size:.92rem;margin-top:8px}
+.fieldGrid label:only-child,.fieldGrid label:nth-child(odd):last-child{grid-column:1/-1}
+.fieldGrid :is(input,textarea){scroll-margin:50px 0 160px;line-height:1.85}
+.savebar{background:#faf4e9;position:sticky;bottom:0;justify-content:space-between;border-top:1px solid var(--line);margin-top:18px;padding:14px 0 calc(14px + env(safe-area-inset-bottom))}
+#differences p{white-space:pre-wrap;color:var(--ink);line-height:1.85}
+#differences b{display:block;margin:18px 0 5px}
+#differences .fieldGrid>div{padding:12px;background:#f5eee5;border-radius:8px}
+#differences .fieldGrid>div+div{background:#edf4e6}
+#differences small{font-size:.9rem;font-weight:700}
+@media(max-width:740px){
+  .fieldGrid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .textCard{padding:12px}
+  .rowTools,.choices,.savebar{gap:6px}
+  .choices button{flex:1;flex-direction:column;gap:2px}
+  .choices .btn,.savebar .btn{padding:10px;font-size:.9rem}
+  .savebar .back{font-size:.89rem;min-height:44px}
+  .choices label{flex-basis:100%;margin-top:10px}
+}

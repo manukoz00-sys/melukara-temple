@@ -1,3 +1,4 @@
+import { copy } from './wording';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   ChevronDown, ArrowRight, ArrowUp, ArrowUpRight, ChevronRight, ChevronLeft,
@@ -64,17 +65,13 @@ export function render(lang: Lang,page:Page='home'){
     '&travelmode='+mode+(origin?'&origin='+encodeURIComponent(origin):'');
   const travel=[
     {icon:Car, title:t('By car','കാറിൽ'),link:route('driving'),
-      text:t('Drive to Melukara in Kozhencherry Panchayat, Pathanamthitta district. Follow the map pin for the final stretch to the temple beside the Pampa River.',
-      'പത്തനംതിട്ട ജില്ലയിലെ കോഴഞ്ചേരി പഞ്ചായത്തിലെ മേലുകരയിലേക്ക് വരുക. പമ്പയോരത്തെ ക്ഷേത്രത്തിലേക്കുള്ള അവസാന ഭാഗത്ത് മാപ്പിലെ സ്ഥാനം പിന്തുടരുക.')},
+      text:copy.visit[2][ml?1:2]},
     {icon:Footprints,title:t('On foot','നടന്ന്'),link:route('walking'),
-      text:t('Already in Melukara? Open walking directions from your location to the temple entrance.',
-      'മേലുകരയിൽ എത്തിയാൽ നിങ്ങൾ നിൽക്കുന്ന സ്ഥലത്തുനിന്ന് ക്ഷേത്രത്തിലേക്കുള്ള നടപ്പാത മാപ്പിൽ കാണാം.')},
+      text:copy.visit[3][ml?1:2]},
     {icon:TrainFront,title:t('By train','ട്രെയിനിൽ'),link:route('driving','Chengannur Railway Station, Kerala'),
-      text:t('Get off at Chengannur railway station. Take a taxi or auto-rickshaw to Puthuppallil Temple, Melukara.',
-      'ചെങ്ങന്നൂർ റെയിൽവേ സ്റ്റേഷനിൽ ഇറങ്ങി ടാക്സിയിലോ ഓട്ടോയിലോ മേലുകര പുത്തൂപ്പള്ളിൽ ക്ഷേത്രത്തിലെത്താം.')},
+      text:copy.visit[4][ml?1:2]},
     {icon:Plane,title:t('By flight','വിമാനത്തിൽ'),link:route('driving','Thiruvananthapuram International Airport, Kerala'),
-      text:t('From Thiruvananthapuram International Airport, take a taxi to Melukara or connect by train to Chengannur.',
-      'തിരുവനന്തപുരം അന്താരാഷ്ട്ര വിമാനത്താവളത്തിൽ നിന്ന് ടാക്സിയിൽ മേലുകരയിലേക്ക് വരാം. ട്രെയിനിൽ ചെങ്ങന്നൂർ വഴിയും എത്താം.')},
+      text:copy.visit[5][ml?1:2]},
   ];
   function events(short:boolean){
     return <>
@@ -87,7 +84,7 @@ export function render(lang: Lang,page:Page='home'){
       <noscript><a href={url('contact')}>{t('Contact the temple for pooja dates','പൂജാ തീയതികൾക്കായി ബന്ധപ്പെടുക')}</a></noscript>
     </>;
   }
-  const copy=t('Copy UPI ID','യുപിഐ ഐഡി പകർത്തുക');
+  const copyLabel=t('Copy UPI ID','യുപിഐ ഐഡി പകർത്തുക');
   return '<!doctype html>'+renderToStaticMarkup(<html lang={lang}><head>
     <meta charSet="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
     <title>{title}</title><meta name="description" content={description}/>
@@ -101,7 +98,7 @@ export function render(lang: Lang,page:Page='home'){
     <link rel="icon" href="/favicon.svg"/><link rel="stylesheet" href="/site.css"/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
     <script type="module" src="/site.js"/>
-  </head><body id="home">
+  </head><body id="home" data-page={page}>
     <a href="#main" className="skip">{t('Skip to content','ഉള്ളടക്കത്തിലേക്ക്')}</a>
     <header><div className="wrap top">
       <a className="brand" href={home} lang="ml"><Crest/><span>പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി<small>ലാടഗുരു ക്ഷേത്രം • മേലുകര</small></span></a>
@@ -141,7 +138,7 @@ export function render(lang: Lang,page:Page='home'){
         </div></div>
       </section>
       <section className="next" aria-labelledby="next-heading"><div className="wrap upcoming">
-        <div><h2 id="next-heading">{t('Upcoming Poojas','വരുന്ന പൂജകൾ')}</h2>
+        <div><h2 data-copy="home-0" id="next-heading">{copy.home[0][ml?1:2]}</h2>
           <a href={url('calendar')} className="text-link">{t('View calendar','കലണ്ടർ കാണുക')} <ArrowRight size={17}/></a>
         </div>
         {events(true)}
@@ -151,7 +148,7 @@ export function render(lang: Lang,page:Page='home'){
           <div className="eyebrow"><BookOpen size={17}/>{t('Puthuppallil Temple, Melukara','പുത്തൂപ്പള്ളിൽ ക്ഷേത്രം, മേലുകര')}</div>
           <h2>{history[lang][0][0]}</h2>
           <p className="byname" lang={other}>{temple[other]}</p>
-          {history[lang][0].slice(1).map(p=><p key={p}>{p}</p>)}
+          <div className="story-intro">{history[lang][0].slice(1).map(p=><p key={p}>{p}</p>)}</div>
           {history[lang].slice(1).map(([label,...paras])=>
             <section className="story-part" key={label}>
               <h3>{label}</h3>
@@ -167,7 +164,7 @@ export function render(lang: Lang,page:Page='home'){
         </aside>
       </section>
       <section className="wrap section" id="gallery">
-        <div className="heading reveal"><Lotus/><h2>{t('Temple Gallery','ക്ഷേത്ര ഗാലറി')}</h2></div>
+        <div className="heading reveal"><Lotus/><h2 data-copy="home-1">{copy.home[1][ml?1:2]}</h2></div>
         <div className="albums" hidden role="group" aria-label={t('Albums','ആൽബങ്ങൾ')}/>
         <p role="status" className="gallery-status"/>
         <button hidden className="retry btn dark">{t('Try again','വീണ്ടും ശ്രമിക്കുക')}</button>
@@ -183,38 +180,37 @@ export function render(lang: Lang,page:Page='home'){
       </section>
       <section className="support" id="donate">
         <div className="wrap donation">
-          <div><h2>{t('Support the Temple','ക്ഷേത്രത്തിന് കാണിക്ക നൽകുവാൻ')}</h2>
-            <p>{t('Copy the UPI ID into your payment app and check the recipient’s name before sending your donation.',
-            'യുപിഐ ഐഡി പകർത്തി നിങ്ങളുടെ പേയ്‌മെന്റ് ആപ്പിൽ നൽകുക. കാണിക്ക അയയ്ക്കുന്നതിനു മുമ്പ് സ്വീകർത്താവിന്റെ പേര് പരിശോധിക്കുക.')}</p>
+          <div><h2 data-copy="home-2">{copy.home[2][ml?1:2]}</h2>
+            <p data-copy="home-3">{copy.home[3][ml?1:2]}</p>
           </div>
           <div className="upi">
             <span>UPI ID</span>
             <strong id="upi">{contact.upi}</strong>
             <button className="btn gold" id="copy" data-success={t('UPI ID copied','ഐഡി പകർത്തി')}
               data-select={t('Select and copy the ID above','മുകളിലെ ഐഡി തിരഞ്ഞെടുത്ത് പകർത്തുക')}>
-              <Copy size={17}/><span aria-live="polite">{copy}</span>
+              <Copy size={17}/><span aria-live="polite">{copyLabel}</span>
             </button>
           </div>
         </div>
       </section>
       </>}
       {page==='poojas' && <section id="poojas" className="tint"><div className="wrap section">
-        <div className="heading reveal"><Lotus/><h1 className="page-title">{t('Poojas & Offerings','പൂജകളും വഴിപാടുകളും')}</h1></div>
+        <div className="heading reveal"><Lotus/><h1 data-copy="poojas-0" className="page-title">{copy.poojas[0][ml?1:2]}</h1></div>
         <div className="worship">
-          <div className="monthly"><Flame aria-hidden size={30}/><h3>{t('Monthly pooja','മാസപൂജ')}</h3>
-            <p>{t('Masapooja is observed on the first Friday of every Malayalam month.','എല്ലാ മലയാള മാസത്തിലെയും ആദ്യ വെള്ളിയാഴ്ച ക്ഷേത്രത്തിൽ മാസപൂജ നടത്തിവരുന്നു.')}</p>
+          <div className="monthly"><Flame aria-hidden size={30}/><h3 data-copy="poojas-1">{copy.poojas[1][ml?1:2]}</h3>
+            <p data-copy="poojas-2">{copy.poojas[2][ml?1:2]}</p>
             <a href="#sponsors" className="text-link">{t('Monthly sponsors','മാസപൂജ നടത്തുന്നവർ')}<ArrowRight size={17}/></a>
           </div>
-          <div><h3>{t('Annual festivals','പ്രധാന ആണ്ടുവിശേഷങ്ങൾ')}</h3>
+          <div><h3 data-copy="poojas-3">{copy.poojas[3][ml?1:2]}</h3>
             <table><thead><tr><th>{t('Pooja / Festival','പൂജ / ഉത്സവം')}</th><th>{t('Day','ദിവസം')}</th></tr></thead>
               <tbody>{annual.map(([en,mal,day,dayMl])=><tr key={en}><th scope="row">{t(en,mal)}</th><td>{t(day,dayMl)}</td></tr>)}</tbody></table>
           </div>
         </div>
         <div className="offering-intro">
-          <h3>{t('Special poojas & offerings','വിശേഷാൽ പൂജകളും വഴിപാടുകളും')}</h3>
+          <h3 data-copy="poojas-4">{copy.poojas[4][ml?1:2]}</h3>
           <a className="text-link" {...external} href={wa}><MessageCircle size={17}/>WhatsApp · {contact.phone}</a>
         </div>
-        <ul className="rates">{offerings.map(([en,mal])=>
+        <ul className="rates" data-whatsapp={wa}>{offerings.map(([en,mal])=>
           <li key={en}><span>{t(en,mal)}</span>
             <a {...external} href={wa+'?text='+encodeURIComponent(t('Namaskaram, could you share the price for '+en+' at Puthuppallil Temple?', 'നമസ്കാരം, '+mal+' എന്ന വഴിപാടിന്റെ നിരക്ക് അറിയാമോ?'))}
               aria-label={t('Enquire for price of '+en+' on WhatsApp',mal+' നിരക്ക് വാട്സ്ആപ്പിൽ ചോദിക്കുക')}>
@@ -229,7 +225,7 @@ export function render(lang: Lang,page:Page='home'){
         <a className="btn dark" href={url('contact')}><Phone size={18}/>{t('Arrange a pooja','പൂജയ്ക്കായി ബന്ധപ്പെടുക')}</a>
       </div></section>}
       {page==='office-bearers' && <section id="office-bearers" className="wrap section officers">
-        <div className="heading"><Lotus/><h1 className="page-title">{t('Current Office Bearers','ക്ഷേത്ര ഭാരവാഹികൾ')}</h1></div>
+        <div className="heading"><Lotus/><h1 data-copy="office-0" className="page-title">{copy.office[0][ml?1:2]}</h1></div>
         <dl className="patrons">
           {patrons.map(({roleEn,roleMl,names})=>
             <div key={roleEn}>
@@ -239,7 +235,7 @@ export function render(lang: Lang,page:Page='home'){
         </dl>
         <div className="committee">
           <section>
-            <h2>{t('Managing Committee','ഭരണസമിതി')}</h2>
+            <h2 data-copy="office-1">{copy.office[1][ml?1:2]}</h2>
             <dl className="officer-list">
               {officeBearers.map(({roleEn,roleMl,name})=>
                 <div key={roleEn}>
@@ -249,14 +245,14 @@ export function render(lang: Lang,page:Page='home'){
             </dl>
           </section>
           <section>
-            <h2>{t('Committee Members','കമ്മറ്റി അംഗങ്ങൾ')}</h2>
+            <h2 data-copy="office-2">{copy.office[2][ml?1:2]}</h2>
             <ul className="members" lang="ml">
               {committeeMembers.map(person=><li key={person}>{person}</li>)}
             </ul>
           </section>
         </div>
         <div className="office-contact">
-          <p>{t('For enquiries, contact the temple.','കൂടുതൽ വിവരങ്ങൾക്ക് ക്ഷേത്രവുമായി ബന്ധപ്പെടുക.')}</p>
+          <p data-copy="office-3">{copy.office[3][ml?1:2]}</p>
           <div className="ctas">
             <a className="btn dark" href={tel}><Phone size={18}/>{contact.phone}</a>
             <a className="text-link" href={wa} {...external}><MessageCircle size={19}/>WhatsApp<ArrowUpRight size={16}/></a>
@@ -264,12 +260,11 @@ export function render(lang: Lang,page:Page='home'){
         </div>
       </section>}
       {page==='contact' && <section id="contact" className="wrap section contact-page">
-        <div className="heading"><Lotus/><h1 className="page-title">{t('Contact the temple','ക്ഷേത്രവുമായി ബന്ധപ്പെടുക')}</h1></div>
+        <div className="heading"><Lotus/><h1 data-copy="contact-0" className="page-title">{copy.contact[0][ml?1:2]}</h1></div>
         <div className="enquire">
-          <div><h3>{t('Arrange a pooja in advance','പൂജകൾ മുൻകൂട്ടി ബുക്ക് ചെയ്യാം')}</h3>
-          <p>{t('Anyone can arrange special poojas and offerings on a convenient day with advance notice, including those who do not sponsor the monthly pooja.',
-            'മാസപൂജ നടത്തുന്നവർക്കും അല്ലാത്തവർക്കും സൗകര്യപ്രദമായ ഏത് ദിവസവും മുൻകൂട്ടി അറിയിച്ച് വിശേഷാൽ പൂജകളും വഴിപാടുകളും നടത്താവുന്നതാണ്.')}</p>
-          <p>{t('For arrangements, prices and timings, contact the temple directly.','പൂജകൾക്കും വഴിപാടുകൾക്കും കൂടുതൽ വിവരങ്ങൾക്കും ക്ഷേത്രവുമായി ബന്ധപ്പെടുക.')}</p></div>
+          <div><h3 data-copy="contact-1">{copy.contact[1][ml?1:2]}</h3>
+          <p data-copy="contact-2">{copy.contact[2][ml?1:2]}</p>
+          <p data-copy="contact-3">{copy.contact[3][ml?1:2]}</p></div>
           <div className="reach"><a href={tel}><Phone size={18}/>{contact.phone}</a>
           <a className="btn dark" href={wa} {...external}><MessageCircle size={19}/>{t('Chat on WhatsApp','WhatsApp വഴി ബന്ധപ്പെടുക')}</a></div>
         </div>
@@ -280,9 +275,8 @@ export function render(lang: Lang,page:Page='home'){
       </section>}
       {page==='calendar' && <section id="announcements" className="wrap section calendar">
         <div><div className="eyebrow"><BellRing size={17}/>{t('Temple announcements','ക്ഷേത്ര അറിയിപ്പുകൾ')}</div>
-          <h1 className="page-title">{t('Pooja calendar','പൂജാ കലണ്ടർ')}</h1>
-          <p>{t('Dates follow the Malayalam calendar. Please call the temple to confirm timings before your visit.',
-            'മലയാള കലണ്ടർ പ്രകാരമുള്ള തീയതികളാണിവ. ദർശനത്തിന് മുമ്പ് പൂജാസമയം ക്ഷേത്രത്തിൽ വിളിച്ച് ഉറപ്പാക്കുക.')}</p>
+          <h1 data-copy="calendar-0" className="page-title">{copy.calendar[0][ml?1:2]}</h1>
+          <p data-copy="calendar-1">{copy.calendar[1][ml?1:2]}</p>
           <a href={tel} className="text-link"><Phone size={17}/>{contact.phone}</a>
         </div>
         <div>{events(false)}
@@ -294,11 +288,10 @@ export function render(lang: Lang,page:Page='home'){
       </section>}
       {page==='visit' && <section id="visit" className="tint"><div className="section wrap visit">
         <div><div className="eyebrow"><MapPin size={17}/>{t('Melukara, Kerala','മേലുകര, കേരളം')}</div>
-          <h1 className="page-title">{t('How to reach','ക്ഷേത്രത്തിൽ എത്തിച്ചേരാൻ')}</h1>
-          <address>{t('Puthuppallil Bhagavati Temple, Melukara, Kozhencherry P.O., Pathanamthitta, Kerala 689641',
-            'പുത്തൂപ്പള്ളിൽ ഭഗവതി ക്ഷേത്രം, മേലുകര, കോഴഞ്ചേരി പി.ഓ., പത്തനംതിട്ട, കേരളം 689641')}</address>
-          <div className="travel">{travel.map(({icon:Icon,title,text,link})=>
-            <a href={link} key={title} {...external}><Icon size={22}/><div><strong>{title} <ArrowUpRight size={14}/></strong><p>{text}</p></div></a>)}</div>
+          <h1 data-copy="visit-0" className="page-title">{copy.visit[0][ml?1:2]}</h1>
+          <address data-copy="visit-1">{copy.visit[1][ml?1:2]}</address>
+          <div className="travel">{travel.map(({icon:Icon,title,text,link},i)=>
+            <a href={link} key={title} {...external}><Icon size={22}/><div><strong>{title} <ArrowUpRight size={14}/></strong><p data-copy={'visit-'+(i+2)}>{text}</p></div></a>)}</div>
         </div>
         <div className="map">
           <iframe title={t('Satellite view of the temple','ക്ഷേത്രത്തിന്റെ ഉപഗ്രഹദൃശ്യം')} loading="lazy"

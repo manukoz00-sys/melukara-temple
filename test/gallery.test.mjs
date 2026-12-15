@@ -27,6 +27,43 @@ test('Owner activation, media, drafts, captions, albums, replacement, sessions a
   assert.equal((await call('/setup',JSON.stringify({code:crypto.randomUUID(),password}))).status,403);
   const {token}=await read('/setup',credentials);
   assert.ok(token);
+  await t.test('Authenticated bilingual publishing, public visibility, conflicts and restore',async()=>{
+    assert.equal((await call('/admin/content')).status,401);
+    assert.equal((await call('/admin/content/offerings','{}')).status,401);
+    assert.deepEqual(await read('/content/poojas'),{});
+    const groups=await read('/admin/content',null,token);
+    assert.equal(groups.length,15);
+    const byId=id=>groups.find(s=>s.id===id);
+    const save=(id,rows,revision=0)=>call('/admin/content/'+id,JSON.stringify({rows,revision}),token);
+    const original=byId('offerings').rows;
+    const revised=[...original,['പൂജ','Pooja']];
+    assert.equal((await save('offerings',[])).status,400);
+    assert.equal((await save('offerings',[[' ','Pooja']])).status,400);
+    assert.equal((await save('offerings',[['a'.repeat(201),'Pooja']])).status,400);
+    const result=await (await save('offerings',revised)).json();
+    assert.equal(result.revision,1);
+    assert.deepEqual(result.previous,original);
+    assert.equal((await save('offerings',original)).status,409);
+    assert.deepEqual(await read('/content/poojas'),{offerings:revised});
+    assert.deepEqual(await read('/content/home'),{});
+    assert.equal((await save('offerings',result.previous,1)).status,200);
+    assert.equal((await save('offerings',revised,1)).status,409);
+    assert.deepEqual(await read('/content/poojas'),{offerings:original});
+    const history=byId('history').rows;
+    history[0][2]='ആമുഖം\n\nചരിത്രം';
+    assert.equal((await save('history',history)).status,200);
+    assert.deepEqual(await read('/content/home'),{history});
+    const sponsors=byId('sponsors').rows;
+    sponsors[0][0]='പേര്';
+    assert.equal((await save('sponsors',sponsors.slice(1))).status,400);
+    assert.equal((await save('sponsors',sponsors)).status,200);
+    assert.deepEqual(await read('/content/calendar'),{sponsors});
+    assert.deepEqual(await read('/content/poojas'),{offerings:original,sponsors});
+    for(const s of groups.filter(s=>!['history','sponsors','offerings'].includes(s.id))){
+      assert.equal((await save(s.id,s.rows)).status,200,s.id);
+    }
+    assert.equal((await call('/content/admin')).status,404);
+  });
   assert.equal((await call('/setup',credentials)).status,403);
   const form=new FormData();
   form.set('ml','ദീപാരാധന');form.set('en','Evening lamps');

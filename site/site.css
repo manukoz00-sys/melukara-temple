@@ -134,7 +134,7 @@ html .next h2:lang(ml){font-size:clamp(1.2rem,1.75vw,1.85rem)}
 .about{grid-template-columns:1.55fr 1fr}
 .eyebrow{gap:9px;font-size:.82rem;text-transform:uppercase;letter-spacing:.16em;color:#8d501a;font-weight:700;margin-bottom:12px}
 .eyebrow:lang(ml){letter-spacing:.01em;font-size:.95rem}
-.story>p,.calendar p,address,.support p{margin-top:17px}
+.story>p,.story-intro p,.calendar p,address,.support p{margin-top:17px}
 .story .byname{color:var(--ruby);font-weight:700;margin-top:8px;font-family:MS,serif}
 .story .byname:lang(en){font:700 1.48rem/1.35 CG,serif}
 .chapter{border-bottom:1px solid var(--line)}
@@ -435,3 +435,5 @@ dialog iframe{display:block;width:min(92vw,960px);min-height:0;aspect-ratio:16/9
 .caption span{overflow-wrap:anywhere}
 .caption button{flex:none}
 .gallery a:focus-visible{outline-color:var(--ruby)}
+
+.story-intro p,.story-part p,[data-copy]{white-space:pre-line;overflow-wrap:anywhere}

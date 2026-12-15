@@ -1,6 +1,6 @@
 # Temple website recovery guide
 
-[Website](https://www.ammesharanam.online/) · [Health checks](https://github.com/manukoz00-sys/melukara-temple/actions/workflows/temple-health.yml) · [Netlify](https://app.netlify.com/) · [Neon](https://console.neon.tech/) · [Gallery admin](https://www.ammesharanam.online/admin/)
+[Website](https://www.ammesharanam.online/) · [Health checks](https://github.com/manukoz00-sys/melukara-temple/actions/workflows/temple-health.yml) · [Netlify](https://app.netlify.com/) · [Neon](https://console.neon.tech/) · [Temple admin](https://www.ammesharanam.online/admin/)
 
 ## First five minutes
 
@@ -17,6 +17,7 @@
 | Missing page or script after a release | Check the failed filename in the release and compare with the previous working deploy. | Roll back the faulty site version. Build with `npm run build:site` and test the corrected files before the next production release. |
 | Both feeds fail but the homepage opens | In Neon, check project status, compute, data transfer and Functions usage. Idle compute is normal. | If there is an incident or quota pause, wait for recovery or the indicated reset. The static contact and directions pages can still be used. Check both feeds again. |
 | Only calendar data fails | Check the `poojas` function's active deployment and recent errors. For an empty calendar, check published dates in `upcoming_poojas` against Kerala time. | Add only confirmed future dates or correct the visibility of the intended row. Verify in both languages. Keep special festivals separate from monthly sponsorships. |
+| Text missing or incorrect | Check the public page in both languages. Open Temple admin → Website content and check the relevant section. | For a mistake, load **Restore previous version**, then preview and publish. If the original text appears instead, check the `gallery` function and `temple_content` table before editing. |
 | Only gallery data fails | Check the `gallery` function, then check the published items in Gallery admin. | If one file fails, check its preview, replace it with a smaller supported file or use a YouTube link. A hidden item remains stored. Keep a private original before replacing anything. |
 | Cannot sign in or upload | Use the www address in a regular browser tab. Check the session and file limits. | Sign in again after expiry. After too many attempts wait five minutes. See [account recovery](../README.md#gallery-administration) only if the owner lost the password. Never reset it to diagnose a public outage. |
 | No recent monitor runs | Check [Actions](https://github.com/manukoz00-sys/melukara-temple/actions/workflows/temple-health.yml) for a disabled, delayed or skipped workflow. | Re-enable it if disabled, then choose **Run workflow** on main. If repository visibility or runner pricing changed, review costs before enabling. |

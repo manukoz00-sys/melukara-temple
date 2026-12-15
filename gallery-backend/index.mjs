@@ -1,3 +1,4 @@
+import {readSections,publish} from './content.mjs';
 import {Pool} from 'pg';
 import {createHash,randomBytes,timingSafeEqual,scrypt} from 'node:crypto';
 import {promisify} from 'node:util';
@@ -16,7 +17,7 @@ const headers={
 };
 const json=(data,status=200)=>Response.json(data,{status,headers});
 const fail=(message,status=400)=>{throw json({error:message},status)};
-const denied=()=>fail('Sign in to the gallery again.',401);
+const denied=()=>fail('Sign in to Temple admin again.',401);
 const fields=`id,original,kind,ml,en,album,youtube,duration,published,version,
   (coalesce(octet_length(content),0)+coalesce(octet_length(preview),0)) AS bytes`;
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
@@ -152,6 +153,18 @@ export async function handle(req,pool=db){
     if(!get&&req.method!=='POST')fail('Unsupported method.',405);
     const admin=path.startsWith('/admin/');
     const session=admin?await authorize(req,pool):null;
+    if(get && path==='/admin/content')return json(await readSections(pool));
+    if(get && /^\/content\/[a-z-]+$/.test(path)){
+      const changes=await readSections(pool,path.split('/')[2]);
+      if(changes===null)fail('Unknown page.',404);
+      return json(changes);
+    }
+    if(!get && /^\/admin\/content\/[a-z]+$/.test(path)){
+      const payload=await bounded(req,140000);
+      let input;
+      try{input=JSON.parse(payload.toString())}catch{fail('Invalid section.')}
+      return json(await publish(pool,path.split('/')[3],input,fail));
+    }
     if(!get && (path==='/login'||path==='/setup'))return await login(req,pool,path==='/setup');
     if(!get && path==='/admin/logout'){
       await pool.query('UPDATE public.gallery_admin SET session_hash=NULL,expires_at=NULL WHERE session_hash=$1',[session]);

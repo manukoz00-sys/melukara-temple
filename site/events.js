@@ -22,7 +22,7 @@ export function mountCalendar(list) {
   const lang=document.documentElement.lang;
   const ml=lang==='ml';
   const full=list.id==='calendar-list';
-  const sponsors=full?JSON.parse(list.dataset.sponsors || '[]'):[];
+  let sponsors=full?JSON.parse(list.dataset.sponsors || '[]'):[];
   const more=document.querySelector('#all-dates');
   const status=list.nextElementSibling;
   status.hidden=false;
@@ -73,6 +73,10 @@ export function mountCalendar(list) {
       more.querySelector('span').textContent=expanded?more.dataset.less:more.dataset.more;
     }
   }
+  if(full)list.addEventListener('sponsorschange',()=>{
+    sponsors=JSON.parse(list.dataset.sponsors);
+    if(lastGood && !list.hidden)draw();
+  });
   more?.addEventListener('click',()=>{
     expanded=!expanded;
     draw();
