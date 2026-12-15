@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Gallery admin · Puthuppallil Temple</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="./admin.css">
+  <script type="module" src="./admin.js"></script>
+</head>
+<body>
+  <header><div class="bar">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="44" height="44">
+      <span lang="ml">പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി<small>ലാടഗുരു ക്ഷേത്രം • മേലുകര</small></span>
+    </a>
+    <div class="tools">
+      <a href="/#gallery" target="_blank" rel="noopener">View gallery ↗</a>
+      <button hidden id="logout" class="btn outline">Sign out</button>
+    </div>
+  </div></header>
+  <main>
+    <noscript>Enable JavaScript to sign in.</noscript>
+    <section id="gate">
+      <div class="shrine"><span lang="ml">അമ്മേ ശരണം</span></div>
+      <div class="access">
+        <div class="eyebrow">Puthuppallil temple</div>
+        <h1>Gallery admin</h1>
+        <div class="tabs">
+          <button id="signin" aria-pressed="true">Sign in</button>
+          <button id="setup" aria-pressed="false">Set up access</button>
+        </div>
+        <form id="login" method="post">
+          <div id="activation" hidden>
+            <p>In the <a href="https://console.neon.tech/app/projects/dark-glitter-23240554" target="_blank" rel="noopener noreferrer">Neon project ↗</a>, open <b>Tables</b> on main. Under neondb → public → <b>gallery_admin</b>, copy <b>setup_code</b>. It works once.</p>
+            <label>One-time setup code<input id="code" type="password" maxlength="60" autocomplete="off" disabled required></label>
+          </div>
+          <label><span id="passwordLabel">Password</span>
+            <input id="password" type="password" autocomplete="current-password" required minlength="14" maxlength="128">
+          </label>
+          <label id="confirmRow" hidden>Confirm password
+            <input id="confirm" type="password" autocomplete="new-password" disabled required maxlength="128">
+          </label>
+          <p id="loginStatus" role="alert"></p>
+          <button class="btn dark" type="submit" id="enter">Sign in</button>
+        </form>
+        <p class="hint" id="hint">First visit? Choose <b>Set up access</b> to create your password.</p>
+      </div>
+    </section>
+    <section id="library" hidden>
+      <div class="titlebar">
+        <div><div class="eyebrow">Temple administration</div><h1>Gallery</h1></div>
+        <button id="add" class="btn dark">＋ Add media</button>
+      </div>
+      <p id="summary"></p>
+      <div class="filters">
+        <label>Search<input id="search" type="search" placeholder="Caption or album"></label>
+        <label>Visibility<select id="visibility"><option value="">All items</option><option value="live">Published</option><option value="hidden">Hidden</option></select></label>
+        <button class="btn reload" id="reload">Refresh</button>
+      </div>
+      <p id="message" role="status"></p>
+      <div id="cards"></div>
+    </section>
+    <section id="editor" hidden>
+      <button id="back" class="back">← Gallery</button>
+      <h1 id="editTitle" tabindex="-1">Add media</h1>
+      <form id="edit" method="post">
+        <div>
+          <div id="preview"><span>Select a file or enter a YouTube link</span></div>
+          <label id="sourceLabel">Media source<select id="source">
+            <option value="keep">Keep existing media</option><option value="file">Upload photo, GIF or MP4</option><option value="video">YouTube link</option>
+          </select></label>
+          <div id="upload">
+            <label>Choose file<input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4"></label>
+            <p class="hint">JPG, PNG and WebP up to 30 MB are resized automatically. GIF or MP4 up to 8 MB. Use YouTube for longer videos.</p>
+          </div>
+          <label id="link" hidden>YouTube video URL<input id="youtube" type="url" placeholder="https://youtu.be/…"></label>
+        </div>
+        <div>
+          <p>Enter at least one caption. A single caption appears in both languages.</p>
+          <label>Malayalam caption · മലയാളം<textarea lang="ml" id="ml" maxlength="240" rows="3"></textarea></label>
+          <label>English caption<textarea id="en" maxlength="240" rows="3"></textarea></label>
+          <label>Album (optional)<input id="album" maxlength="60" list="names" placeholder="Choose or type an album name"></label>
+          <datalist id="names"></datalist>
+          <label class="check"><input type="checkbox" id="publish"> Show in the public gallery</label>
+          <p id="editStatus" role="alert"></p>
+          <div class="tools"><button type="submit" id="save" class="btn dark">Save changes</button><button type="button" id="cancel" class="btn reload">Cancel</button></div>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import {mountGallery} from './gallery.js';
 import {mountCalendar} from './events.js';
 
 // Preserve bookmarks from the original single-page site.
@@ -70,49 +71,8 @@ if(scene){
   controls.hidden=false;
 }
 
-const dialog=document.querySelector('dialog');
-if(dialog){
-  const items=[...document.querySelectorAll('.gallery a')];
-  const photo=dialog.querySelector('img'),video=dialog.querySelector('video');
-  let current=0;
-  function stop(){
-    if(!video.hasAttribute('src'))return;
-    video.pause();
-    video.removeAttribute('src');
-    video.load();
-  }
-  function show(i){
-    current=(i+items.length)%items.length;
-    const item=items[current];
-    const {alt,src}=item.querySelector('img');
-    const clip=item.pathname.endsWith('.mp4');
-    stop();
-    photo.hidden=clip;
-    video.hidden=!clip;
-    if(clip){
-      video.setAttribute('aria-label',alt);
-      video.poster=src;
-      video.src=item.href;
-      video.play().catch(()=>{}); // Native controls remain available if autoplay is denied.
-    }else Object.assign(photo,{src,alt});
-    dialog.querySelector('.caption span').textContent=alt+' · '+(current+1)+' / '+items.length;
-  }
-  items.forEach((item,i)=>item.addEventListener('click',e=>{
-    if(!dialog.showModal || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)return;
-    e.preventDefault();
-    dialog.showModal();
-    show(i);
-  }));
-  dialog.querySelector('.close').onclick=()=>dialog.close();
-  dialog.querySelectorAll('.caption button').forEach((button,i)=>button.onclick=()=>show(current+(i?1:-1)));
-  dialog.addEventListener('keydown',e=>{
-    if(e.target===video)return;
-    if(e.key==='ArrowLeft')show(current-1);
-    if(e.key==='ArrowRight')show(current+1);
-  });
-  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
-  dialog.addEventListener('close',stop);
-}
+const gallery=document.querySelector('#gallery');
+if(gallery)mountGallery(gallery);
 
 if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
   const observer=new IntersectionObserver(entries=>{

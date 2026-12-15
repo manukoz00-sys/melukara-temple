@@ -427,3 +427,11 @@ iframe{flex:auto;width:100%;min-height:385px;border:1px solid var(--line);border
   nav{grid-template-columns:repeat(2,minmax(0,1fr))}
   nav .mobile-donate{grid-column:1/-1}
 }
+.albums{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-bottom:24px}
+.albums button{min-height:44px;padding:7px 18px;border:1px solid var(--line);border-radius:2rem;color:var(--ruby);overflow-wrap:anywhere}
+.albums button[aria-pressed=true]{color:var(--paper);background:var(--wine)}
+.gallery-status,.retry{margin:12px auto;text-align:center}
+dialog iframe{display:block;width:min(92vw,960px);min-height:0;aspect-ratio:16/9;border-radius:0}
+.caption span{overflow-wrap:anywhere}
+.caption button{flex:none}
+.gallery a:focus-visible{outline-color:var(--ruby)}

@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
   ChevronDown, ArrowRight, ArrowUp, ArrowUpRight, ChevronRight, ChevronLeft,
   Globe, HandHeart, X, MapPin, MessageCircle, Phone, Copy, Car, Footprints,
-  TrainFront, Plane, Earth, Navigation, Expand, Play, Pause, BellRing, Flame, BookOpen,
+  TrainFront, Plane, Earth, Navigation, Play, Pause, BellRing, Flame, BookOpen,
 } from 'lucide-react';
 import { Crest, Lotus } from './motifs';
 import { history, invocation, milestones, prayer } from './history';
@@ -168,16 +168,15 @@ export function render(lang: Lang,page:Page='home'){
       </section>
       <section className="wrap section" id="gallery">
         <div className="heading reveal"><Lotus/><h2>{t('Temple Gallery','ക്ഷേത്ര ഗാലറി')}</h2></div>
-        <div className="gallery">{gallery.map(([id,en,mal,duration])=>
-          <a key={id} href={'/temple/'+id+(duration?'.mp4':'.webp')} aria-haspopup="dialog"
-            aria-label={duration?t('Play video','വീഡിയോ കാണുക')+' · '+t(en,mal)+' · '+duration:undefined}>
-            <img loading="lazy" decoding="async" src={'/temple/'+id+'.webp'} alt={t(en,mal)}/>
-            {duration?<span className="duration"><Play fill="currentColor" size={14}/>{duration}</span>:<Expand size={18}/>}
-          </a>)}
-        </div>
+        <div className="albums" hidden role="group" aria-label={t('Albums','ആൽബങ്ങൾ')}/>
+        <p role="status" className="gallery-status"/>
+        <button hidden className="retry btn dark">{t('Try again','വീണ്ടും ശ്രമിക്കുക')}</button>
+        <div className="gallery"/>
+        <noscript>{t('Enable JavaScript to view the gallery.','ഗാലറി കാണാൻ ജാവാസ്ക്രിപ്റ്റ് പ്രവർത്തനക്ഷമമാക്കുക.')}</noscript>
         <dialog aria-label={t('Gallery','ഗാലറി')}>
           <button className="close" aria-label={t('Close','അടയ്ക്കുക')}><X/></button>
           <img alt=""/><video hidden controls playsInline preload="none"/>
+          <iframe hidden title="YouTube" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>
           <div className="caption"><button aria-label={t('Previous','മുമ്പത്തേത്')}><ChevronLeft/></button>
             <span aria-live="polite"/><button aria-label={t('Next','അടുത്തത്')}><ChevronRight/></button></div>
         </dialog>

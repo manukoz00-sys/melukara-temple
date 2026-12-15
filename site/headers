@@ -1,4 +1,9 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; connect-src 'self' https://br-billowing-meadow-bizla245-poojas.compute.c-5.ap-southeast-1.aws.neon.tech; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.google.com; frame-ancestors 'self' https://app.netlify.com; script-src 'self'; style-src 'self' 'unsafe-inline'
+  Content-Security-Policy: default-src 'self'; connect-src 'self' https://br-billowing-meadow-bizla245-poojas.compute.c-5.ap-southeast-1.aws.neon.tech https://br-billowing-meadow-bizla245-gallery.compute.c-5.ap-southeast-1.aws.neon.tech; img-src 'self' data: blob: https://i.ytimg.com https://br-billowing-meadow-bizla245-gallery.compute.c-5.ap-southeast-1.aws.neon.tech; media-src 'self' blob: https://br-billowing-meadow-bizla245-gallery.compute.c-5.ap-southeast-1.aws.neon.tech; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.google.com https://www.youtube-nocookie.com; frame-ancestors 'self' https://app.netlify.com; script-src 'self'; style-src 'self' 'unsafe-inline'
+
+/admin/*
+  X-Frame-Options: DENY
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store

@@ -1,0 +1,69 @@
+body{background:#faf4e9;min-height:100svh}
+header{position:static}
+.bar,.titlebar,.tools,.filters,.tabs,.check{display:flex;align-items:center}
+.bar,.titlebar{justify-content:space-between;gap:16px}
+.bar,main{width:min(92%,1160px);margin:auto}
+.bar{min-height:82px;padding-block:10px}
+.tools{gap:16px;flex-wrap:wrap}
+.tools a{color:var(--gold);font-weight:700;font-size:.95rem}
+main{padding:clamp(28px,6vh,76px) 0}
+h1{color:var(--ruby);font-size:clamp(2.6rem,5.3vw,4rem);line-height:1.06;text-shadow:none;margin:0 0 12px}
+p{font-size:1rem;line-height:1.6}
+p a,.back{color:var(--ruby);text-decoration:underline;text-underline-offset:3px;font-weight:700}
+#gate{display:grid;grid-template-columns:45% 1fr;max-width:975px;margin:2vh auto 0;min-height:508px;border:1px solid var(--line);background:var(--paper);border-radius:20px;overflow:hidden;box-shadow:0 12px 40px #41100a0d}
+.shrine{background:linear-gradient(0deg,#310307df,transparent 48%),url(/temple/main.webp) center/cover;display:grid;place-items:end center;padding:36px 18px}
+.shrine span{font:700 1.45rem MS,serif;color:#ffe7ad}
+.access{padding:clamp(25px,4.5vw,62px);align-self:center}
+.tabs{border-bottom:1px solid var(--line);gap:24px;margin:24px auto 12px}
+.tabs button{min-height:46px;color:var(--muted);border-bottom:3px solid transparent;font-weight:700}
+.tabs [aria-pressed=true]{color:var(--ruby);border-color:#ad7121}
+label{display:block;font-weight:700;margin:18px 0 0}
+input,textarea,select{display:block;width:100%;min-width:0;margin-top:6px;background:#fffefa;border-radius:9px;border:1px solid #bfa78a;color:var(--ink);padding:11px 13px;font:400 1rem/1.6 DM,ML,sans-serif}
+input:focus,select:focus,textarea:focus{outline:3px solid #d98520;outline-offset:2px}
+textarea{resize:vertical}
+#enter{width:100%;margin-top:18px}
+.hint,#activation p{margin-top:16px;font-size:.94rem}
+[role=alert]:not(:empty),#message:not(:empty){padding:10px 14px;margin:14px auto;border-radius:8px;background:#fae3d4;color:#832413}
+#message:not(:empty){background:#f3e5c8;color:var(--ink)}
+button:disabled{opacity:.6;cursor:wait}
+.filters{gap:12px;align-items:end;margin:6px 0 26px}
+.filters label:first-child{flex:1}
+.reload{border-color:#bfa78a;background:var(--paper)}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(248px,100%),1fr));gap:20px}
+.card{display:flex;flex-direction:column;align-items:stretch;text-align:left;background:var(--paper);border-radius:14px;border:1px solid var(--line);overflow:hidden;transition:box-shadow .2s}
+.card:hover{box-shadow:0 6px 22px #41100a14;border-color:#b1793c}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#ecdec8}
+.card strong,.card small{margin:0 16px 12px;overflow-wrap:anywhere}
+.card strong{font:700 1rem/1.65 DM,ML,sans-serif}
+.card small{font-size:.9rem;color:var(--muted)}
+.card .state{display:flex;align-items:center;justify-content:space-between;margin:14px 16px 9px;font-size:.88rem;font-weight:700}
+.state span{color:#376037;background:#e7efdd;border-radius:20px;padding:4px 10px}
+.state .hidden{background:#efe5d9;color:#644333}
+#editor{max-width:1000px;margin:auto}
+#editor h1{margin:10px 0 26px}
+#edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5%;padding:clamp(18px,3.5vw,40px);background:var(--paper);border:1px solid var(--line);border-radius:16px}
+#edit>div{min-width:0}
+#preview{display:grid;place-items:center;text-align:center;color:#fce5b2;background:var(--wine);aspect-ratio:4/3;border-radius:10px;overflow:hidden}
+#preview img,#preview video{width:100%;height:100%;min-height:0;object-fit:contain;max-height:375px}
+#preview span{padding:16px}
+.check{gap:10px;margin-bottom:20px;cursor:pointer}
+.check input{margin:0;width:22px;height:22px;accent-color:var(--ruby)}
+@media(max-width:740px){
+  #gate,#edit{grid-template-columns:minmax(0,1fr);gap:0}
+  #gate{max-width:490px;min-height:0;margin-top:0}
+  .shrine{min-height:125px;background-position:center 44%;padding:14px}
+  .shrine span{font-size:1.06rem}
+  .bar{gap:8px;min-height:68px}
+  .bar .brand{gap:6px;font-size:clamp(.62rem,2.7vw,.9rem)}
+  .brand img{width:32px}
+  .bar .tools{gap:6px;justify-content:end}
+  .bar .tools a{font-size:.82rem}
+  .tools .outline{padding:5px 10px;min-height:40px}
+  .titlebar .btn{padding:10px 14px}
+  .filters{flex-wrap:wrap}
+  .filters label:first-child{flex:1 0 100%}
+  .filters label:nth-child(2){flex:1;margin:0}
+  #edit>div+div{margin-top:24px}
+  #preview{aspect-ratio:16/10}
+  .access{padding:22px}
+}

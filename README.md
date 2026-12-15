@@ -15,6 +15,23 @@ The homepage shows the next two dates, with all poojas on each date grouped toge
 
 For automatic sponsor attribution on the calendar, use the Malayalam month followed by മാസപൂജ in the **malayalam** field, for example **ധനു മാസപൂജ**. The calendar shares the monthly sponsor list with the Poojas page. A festival on the same day has its own entry. Use the public notes fields for special event sponsors.
 
+## Gallery administration
+
+Open [Gallery admin](https://www.ammesharanam.online/admin/) in a top-level browser tab. On the first visit choose **Set up access**. In the [temple Neon project](https://console.neon.tech/app/projects/dark-glitter-23240554), open **Tables → main → neondb → public → gallery_admin**. Copy the single-use **setup_code** into the site and choose a unique password of at least 14 characters. Never post the code or password in chat or Git. The setup code clears after use. One editor session lasts up to two hours, ends on sign-out and is replaced by a new sign-in. Reloading the page requires signing in again.
+
+Use **Add media** or select an existing card. Choose a file or paste a YouTube video URL. Add at least one caption and an optional album. Select **Show in the public gallery** to publish, or leave it unchecked for a draft. To remove an item from the listing, uncheck the box and save. To replace a picture, open its card and change **Media source**. Changes show up on the next page load without a deployment. The homepage slideshow is independent.
+
+The gallery allows 300 MiB of new uploads including thumbnails, with an 8 MiB per-file limit after photo resizing. Hidden files count. Replacing a file frees the old file's allowance. Original site assets are still available by their original URLs. Hiding a listing cannot revoke downloaded copies, YouTube links or previously public static URLs.
+
+Only the Neon project owner should recover access. In the Neon SQL Editor on main, the following command invalidates the existing session and password and generates a fresh setup code. Use only if the password is lost.
+
+```sql
+UPDATE public.gallery_admin SET setup_code=gen_random_uuid(), password_hash=NULL,
+  salt=NULL, session_hash=NULL, expires_at=NULL, attempts=0 WHERE singleton;
+```
+
+The gallery uses a separate Neon function named `gallery`. Run `node gallery-backend/bundle.mjs` and deploy `dist-gallery/index.mjs` as the root of a Node 24 function ZIP. For an empty database only, `node gallery-backend/seed.mjs` prints the schema and initial public records. Never seed over edited gallery items. Keep the function URL in `site/media.js` and `site/headers` in sync. The browser receives no database credentials.
+
 ## Developer notes
 
 Use Node 24.
@@ -27,7 +44,7 @@ npm run build:site
 
 Publish the contents of **dist-site** to the existing Netlify project `delicate-tarsier-fccf25`. The root of the upload must contain index.html, the ml directory, sitemap.xml, robots.txt and the assets. The current manual deployment needs a new upload after code changes. netlify.toml also provides the build settings for a future Git connection.
 
-- Edit `site/content.ts` for office bearers, offerings, sponsor names, gallery, phone and verified UPI ID. Place approved photos or GIFs in public and add bilingual captions. The homepage opens with Bhadrakali, then shows the shrine and the sanyasi. The gallery accepts photos and videos with a same-name WebP poster and duration. The long tour video is stored in media-src as numbered parts, joined and SHA-256 checked by the site build.
+- Edit `site/content.ts` for office bearers, offerings, sponsor names, initial gallery seed, phone and verified UPI ID. Use Gallery admin for ongoing media changes. The homepage opens with Bhadrakali, then shows the shrine and the sanyasi. The gallery accepts photos and videos with a same-name WebP poster and duration. The long tour video is stored in media-src as numbered parts, joined and SHA-256 checked by the site build.
 - Edit `site/history.ts` for the story, milestones and prayer.
 - The public calendar reads `site/events.js` and the read-only Neon function `poojas`. The original `site/calendar.ts` was used for the initial import only. Editing it will not change the live calendar.
 - The table is already installed. The initial schema is in `calendar-backend/schema.sql`. To rebuild the function after code changes, run `node calendar-backend/bundle.mjs` and deploy the bundled `dist-calendar/index.mjs` to the same function with the Node 24 runtime. The database URL is injected by Neon and must never be sent to the browser. If the function URL changes, update both `site/events.js` and `site/headers`.
