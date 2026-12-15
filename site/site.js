@@ -5,26 +5,6 @@ const oldTargets={'#poojas':'poojas/','#announcements':'calendar/','#visit':'vis
 if((location.pathname==='/' || location.pathname==='/en/') && oldTargets[location.hash]){
   location.replace(location.pathname+oldTargets[location.hash]);
 }
-const menu = document.querySelector('#menu');
-const nav = document.querySelector('#navigation');
-function showMenu(open) {
-  nav.classList.toggle('open',open);
-  menu.setAttribute('aria-expanded',String(open));
-  if(open)nav.querySelector('a').focus({preventScroll:true});
-}
-menu.addEventListener('click',()=>showMenu(!nav.classList.contains('open')));
-document.addEventListener('click',e=>{
-  if (!menu.contains(e.target)) showMenu(false);
-});
-document.addEventListener('focusin',e=>{
-  if(!nav.contains(e.target) && !menu.contains(e.target))showMenu(false);
-});
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape' && nav.classList.contains('open')) {
-    showMenu(false);
-    menu.focus();
-  }
-});
 document.querySelector('.language').addEventListener('click',e=>{
   e.currentTarget.hash=location.hash;
 });

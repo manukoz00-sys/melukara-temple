@@ -8,11 +8,28 @@ export const contact = {
   maps:'https://maps.app.goo.gl/nyrWp1RGLkT5gW5Q8',
   lat:9.3578712, lng:76.7171735
 };
-// Leave names blank until the temple confirms its current office bearers.
+export const patrons = [
+  { roleEn:'Lifetime Patron', roleMl:'ആജീവനാന്ത രക്ഷാധികാരി', names:[
+    'ശ്രീ ശശിധരൻ നായർ കെ. ജി, മനയ്ക്കൽ'
+  ] },
+  { roleEn:'Patrons', roleMl:'രക്ഷാധികാരികൾ', names:[
+    'ശ്രീ രാജശേഖരൻ നായർ എം.ആർ, മൂത്തമ്മേത്ത്',
+    'ശ്രീ രാജേന്ദ്രൻ പിള്ള കെ.ജി, വെച്ചൂർ'
+  ] }
+];
 export const officeBearers = [
-  { roleEn:'President', roleMl:'പ്രസിഡന്റ്', nameEn:'', nameMl:'' },
-  { roleEn:'Secretary', roleMl:'സെക്രട്ടറി', nameEn:'', nameMl:'' },
-  { roleEn:'Treasurer', roleMl:'ട്രഷറർ', nameEn:'', nameMl:'' },
+  { roleEn:'President', roleMl:'പ്രസിഡന്റ്', name:'ശ്രീ ഷാജി ആർ നായർ, ഷാജി നിവാസ്' },
+  { roleEn:'Secretary', roleMl:'സെക്രട്ടറി', name:'ശ്രീ വിജയകുമാർ എം.ഡി, മൂത്തമ്മേത്ത്' },
+  { roleEn:'Vice President', roleMl:'വൈസ് പ്രസിഡന്റ്', name:'ശ്രീമതി അജിത രാജേന്ദ്രൻ പിള്ള, വെച്ചൂർ' },
+  { roleEn:'Treasurer', roleMl:'ഖജാൻജി', name:'ശ്രീമതി ശശികല രാജശേഖരൻ, മൂത്തമ്മേത്ത്' },
+  { roleEn:'Joint Secretary', roleMl:'ജോയിന്റ് സെക്രട്ടറി', name:'ശ്രീമതി സുമിത ഉദയകുമാർ, പുത്തൂപ്പള്ളിൽ' }
+];
+export const committeeMembers = [
+  'ശ്രീമതി രാജലക്ഷ്മി ഉണ്ണികൃഷ്ണ പിള്ള, പാറോടിൽ',
+  'ശ്രീമതി ഉഷ ശിവ പ്രസാദ്, പ്രകാശ് ഭവൻ',
+  'ശ്രീമതി ശോഭന ഷാജി, ഷാജി നിവാസ്',
+  'ശ്രീമതി രാധ രവീന്ദ്രൻ നായർ, മനയ്ക്കൽ',
+  'ശ്രീമതി സൗമ്യ പ്രദീപ് കുമാർ, കൊയ്പ്പള്ളിൽ'
 ];
 
 export const sponsors = [

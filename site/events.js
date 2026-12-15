@@ -1,8 +1,10 @@
 // The public endpoint only returns published rows. All editing stays in the Neon console.
 const feed='https://br-billowing-meadow-bizla245-poojas.compute.c-5.ap-southeast-1.aws.neon.tech/';
 const keralaDay=()=>new Date(Date.now()+330*60000).toISOString().slice(0,10);
-export function upcoming(rows,today,lang) {
+export function upcoming(rows,today,lang,sponsors=[]) {
   const days=new Map();
+  // Match the individual Masapooja, never the whole date or a coincident festival.
+  const byPooja=new Map(sponsors.map(([,month,name])=>[month+' മാസപൂജ',name]));
   if(!Array.isArray(rows))throw new Error('Invalid calendar');
   for(const row of rows){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(row.date)||typeof row.ml!=='string')throw new Error('Invalid notice');
@@ -10,7 +12,8 @@ export function upcoming(rows,today,lang) {
     const title=lang==='ml'?row.ml:row.en||row.ml;
     const note=lang==='ml'?row.noteMl||row.note:row.note||row.noteMl;
     if(!days.has(row.date))days.set(row.date,[]);
-    days.get(row.date).push({title,note,time:row.time});
+    const sponsor=byPooja.get(row.ml.trim().replace(/\s+/g,' ').normalize());
+    days.get(row.date).push({title,note,time:row.time,sponsor});
   }
   return [...days].sort(([a],[b])=>a.localeCompare(b));
 }
@@ -19,6 +22,7 @@ export function mountCalendar(list) {
   const lang=document.documentElement.lang;
   const ml=lang==='ml';
   const full=list.id==='calendar-list';
+  const sponsors=full?JSON.parse(list.dataset.sponsors || '[]'):[];
   const more=document.querySelector('#all-dates');
   const status=list.nextElementSibling;
   status.hidden=false;
@@ -33,7 +37,7 @@ export function mountCalendar(list) {
     return el;
   }
   function draw(){
-    const days=upcoming(rows,keralaDay(),lang);
+    const days=upcoming(rows,keralaDay(),lang,sponsors);
     const visible=days.slice(0,full?(expanded?days.length:4):2);
     const signature=JSON.stringify(visible);
     if(displayed!==signature){
@@ -45,6 +49,13 @@ export function mountCalendar(list) {
         for(const entry of entries){
           body.append(element('strong',entry.title));
           if(entry.time)body.append(element('small',clock.format(new Date(date+'T'+entry.time+':00+05:30'))+' IST'));
+          if(entry.sponsor){
+            const sponsor=element('p'), name=element('span',entry.sponsor);
+            sponsor.className='sponsor';
+            name.lang='ml';
+            sponsor.append(element('span',ml?'വഴിപാട് നടത്തുന്നവർ':'Sponsored by'),name);
+            body.append(sponsor);
+          }
           if(full && entry.note)body.append(element('p',entry.note));
         }
         body.append(element('small',week.format(d)+' · '+date.slice(0,4)));

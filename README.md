@@ -13,6 +13,8 @@ The Netlify site uses manual releases. [Malayalam](https://www.ammesharanam.onli
 
 The homepage shows the next two dates, with all poojas on each date grouped together. The calendar uses Kerala time and hides past dates. A missing English name uses the Malayalam name. The initial schedule covers December 2026 through December 2027. Add future dates in Neon. Add Thiruvutsavam only after the temple confirms the date of Chothi in Edavam.
 
+For automatic sponsor attribution on the calendar, use the Malayalam month followed by മാസപൂജ in the **malayalam** field, for example **ധനു മാസപൂജ**. The calendar shares the monthly sponsor list with the Poojas page. A festival on the same day has its own entry. Use the public notes fields for special event sponsors.
+
 ## Developer notes
 
 Use Node 24.
@@ -25,7 +27,7 @@ npm run build:site
 
 Publish the contents of **dist-site** to the existing Netlify project `delicate-tarsier-fccf25`. The root of the upload must contain index.html, the ml directory, sitemap.xml, robots.txt and the assets. The current manual deployment needs a new upload after code changes. netlify.toml also provides the build settings for a future Git connection.
 
-- Edit `site/content.ts` for offerings, sponsor names, gallery, phone and verified UPI ID. Place approved photos or GIFs in public and add bilingual captions. The homepage alternates the selected shrine image and the Bhadrakali mural. The gallery accepts photos and videos with a same-name WebP poster and duration. The long tour video is stored in media-src as numbered parts, joined and SHA-256 checked by the site build.
+- Edit `site/content.ts` for office bearers, offerings, sponsor names, gallery, phone and verified UPI ID. Place approved photos or GIFs in public and add bilingual captions. The homepage opens with Bhadrakali, then shows the shrine and the sanyasi. The gallery accepts photos and videos with a same-name WebP poster and duration. The long tour video is stored in media-src as numbered parts, joined and SHA-256 checked by the site build.
 - Edit `site/history.ts` for the story, milestones and prayer.
 - The public calendar reads `site/events.js` and the read-only Neon function `poojas`. The original `site/calendar.ts` was used for the initial import only. Editing it will not change the live calendar.
 - The table is already installed. The initial schema is in `calendar-backend/schema.sql`. To rebuild the function after code changes, run `node calendar-backend/bundle.mjs` and deploy the bundled `dist-calendar/index.mjs` to the same function with the Node 24 runtime. The database URL is injected by Neon and must never be sent to the browser. If the function URL changes, update both `site/events.js` and `site/headers`.

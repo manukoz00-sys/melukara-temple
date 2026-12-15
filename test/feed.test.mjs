@@ -4,6 +4,22 @@ import {readFile} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 import api,{query} from '../calendar-backend/index.mjs';
 import {upcoming} from '../site/events.js';
+import {sponsors} from '../site/content.ts';
+
+test('Sponsors follow the Malayalam month and stay separate from festivals on the same date',()=>{
+  const rows=[
+    {date:'2027-01-15',ml:'മകരം മാസപൂജ',en:'Makaram Masapooja'},
+    {date:'2027-01-15',ml:'മകരവിളക്ക്',en:'Makaravilakku'},
+    {date:'2027-02-20',ml:' കുംഭം  മാസപൂജ ',noteMl:'അറിയിപ്പ്'},
+  ];
+  for(const lang of ['ml','en']){
+    const [[,first],[,second]]=upcoming(rows,'2027-01-01',lang,sponsors);
+    assert.equal(first[0].sponsor,'ശ്രീ. രാജേന്ദ്രൻ പിള്ള, വെച്ചൂർ');
+    assert.equal(first[1].sponsor,undefined);
+    assert.equal(second[0].sponsor,'ശ്രീ. ഷാജി ആർ. നായർ, ഷാജിനിവാസ്');
+    assert.equal(second[0].note,'അറിയിപ്പ്');
+  }
+});
 
 test('Calendar returns published entries only, reflects edits, and filters old dates',async()=>{
   const db=new PGlite();

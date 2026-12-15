@@ -1,12 +1,12 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   ChevronDown, ArrowRight, ArrowUp, ArrowUpRight, ChevronRight, ChevronLeft,
-  Globe, HandHeart, Menu, X, MapPin, MessageCircle, Phone, Copy, Car, Footprints,
+  Globe, HandHeart, X, MapPin, MessageCircle, Phone, Copy, Car, Footprints,
   TrainFront, Plane, Earth, Navigation, Expand, Play, Pause, BellRing, Flame, BookOpen,
 } from 'lucide-react';
 import { Crest, Lotus } from './motifs';
 import { history, invocation, milestones, prayer } from './history';
-import { base, temple, contact, offerings, annual, sponsors, officeBearers, gallery } from './content';
+import { base, temple, contact, offerings, annual, sponsors, patrons, officeBearers, committeeMembers, gallery } from './content';
 
 
 export const paths = { ml:'/', en:'/en/' };
@@ -78,7 +78,8 @@ export function render(lang: Lang,page:Page='home'){
   ];
   function events(short:boolean){
     return <>
-      <ol className="events" id={short?'next-two':'calendar-list'} hidden/>
+      <ol className="events" id={short?'next-two':'calendar-list'} hidden
+        data-sponsors={short?undefined:JSON.stringify(sponsors)}/>
       <p className="empty" hidden role="status" data-empty={t('New dates will be announced here.','പുതിയ തീയതികൾ ഇവിടെ അറിയിക്കുന്നതാണ്.')}
         data-error={t('The calendar is unavailable. Contact the temple to confirm dates.','കലണ്ടർ ഇപ്പോൾ ലഭ്യമല്ല. തീയതികൾ അറിയാൻ ക്ഷേത്രവുമായി ബന്ധപ്പെടുക.')}>
         {t('Loading poojas…','പൂജാ വിവരങ്ങൾ ശേഖരിക്കുന്നു…')}
@@ -106,26 +107,25 @@ export function render(lang: Lang,page:Page='home'){
       <a className="brand" href={home} lang="ml"><Crest/><span>പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി<small>ലാടഗുരു ക്ഷേത്രം • മേലുകര</small></span></a>
       <nav id="navigation" aria-label={t('Main','പ്രധാന മെനു')}>{nav.map(({href,label,current})=>
         <a key={href} href={href} aria-current={current?'page':undefined}>{label}</a>)}
-        <a className="compact" href={home+'#donate'}>{t('Donate','കാണിക്ക')}</a>
+        <a className="mobile-donate" href={home+'#donate'}>{t('Donate','കാണിക്ക')}</a>
       </nav>
       <div className="actions">
         <a className="language" href={path(other,page)} lang={other} hrefLang={other}><Globe size={17}/>{t('മലയാളം','English')}</a>
         <a className="btn gold desktop" href={home+'#donate'}><HandHeart size={19}/>{t('Donate','കാണിക്ക')}</a>
-        <button className="compact" id="menu" aria-label={t('Menu','മെനു')} aria-expanded="false" aria-controls="navigation"><Menu/><X/></button>
       </div>
     </div></header>
     <main id="main">
       {page==='home' && <>
       <section className="hero">
         <div className="sanctum" role="group" aria-label={t('Temple slideshow','ക്ഷേത്ര ചിത്രാവലി')}>
-          <img src="/temple/main.webp" width="1448" height="1086" fetchPriority="high" aria-hidden="false" alt={t(gallery[0][1],gallery[0][2])}/>
-          <img className="painting" src="/devi.webp" width="1983" height="793" aria-hidden="true"
+          <img className="painting" src="/devi.webp" width="1983" height="793" fetchPriority="high" aria-hidden="false"
             alt={t('Devotional painting of Sree Bhadrakali','ശ്രീ ഭദ്രകാളിയുടെ ചുവർചിത്രം')}/>
+          <img src="/temple/main.webp" width="1448" height="1086" aria-hidden="true" alt={t(gallery[0][1],gallery[0][2])}/>
           <img src="/temple/sanyasi.webp" width="1448" height="1086" aria-hidden="true"
             alt={t('Painting of a sanyasi holding a small mazhu','കൈയിൽ ചെറിയ മഴുവേന്തിയ സന്യാസിയുടെ ചിത്രം')}/>
           <div className="slides" hidden>
-            <button aria-label={t('Show temple','ക്ഷേത്രം കാണുക')} aria-pressed="true"/>
-            <button aria-label={t('Show Bhadrakali','ഭദ്രകാളിയെ കാണുക')} aria-pressed="false"/>
+            <button aria-label={t('Show Bhadrakali','ഭദ്രകാളിയെ കാണുക')} aria-pressed="true"/>
+            <button aria-label={t('Show temple','ക്ഷേത്രം കാണുക')} aria-pressed="false"/>
             <button aria-label={t('Show sanyasi','സന്യാസിയെ കാണുക')} aria-pressed="false"/>
             <button className="motion" data-start={t('Play slideshow','ചിത്രങ്ങൾ മാറിമാറി കാണുക')}
               data-stop={t('Pause slideshow','ചിത്രമാറ്റം നിർത്തുക')}><Play size={15}/><Pause size={15}/></button>
@@ -231,13 +231,31 @@ export function render(lang: Lang,page:Page='home'){
       </div></section>}
       {page==='office-bearers' && <section id="office-bearers" className="wrap section officers">
         <div className="heading"><Lotus/><h1 className="page-title">{t('Current Office Bearers','ക്ഷേത്ര ഭാരവാഹികൾ')}</h1></div>
-        <dl className="officer-list">
-          {officeBearers.map(({roleEn,roleMl,nameEn,nameMl})=>
+        <dl className="patrons">
+          {patrons.map(({roleEn,roleMl,names})=>
             <div key={roleEn}>
               <dt>{t(roleEn,roleMl)}</dt>
-              <dd>{t(nameEn,nameMl) || t('To be announced','പേര് പിന്നീട് അറിയിക്കും')}</dd>
+              {names.map(person=><dd key={person} lang="ml">{person}</dd>)}
             </div>)}
         </dl>
+        <div className="committee">
+          <section>
+            <h2>{t('Managing Committee','ഭരണസമിതി')}</h2>
+            <dl className="officer-list">
+              {officeBearers.map(({roleEn,roleMl,name})=>
+                <div key={roleEn}>
+                  <dt>{t(roleEn,roleMl)}</dt>
+                  <dd lang="ml">{name}</dd>
+                </div>)}
+            </dl>
+          </section>
+          <section>
+            <h2>{t('Committee Members','കമ്മറ്റി അംഗങ്ങൾ')}</h2>
+            <ul className="members" lang="ml">
+              {committeeMembers.map(person=><li key={person}>{person}</li>)}
+            </ul>
+          </section>
+        </div>
         <div className="office-contact">
           <p>{t('For enquiries, contact the temple.','കൂടുതൽ വിവരങ്ങൾക്ക് ക്ഷേത്രവുമായി ബന്ധപ്പെടുക.')}</p>
           <div className="ctas">
