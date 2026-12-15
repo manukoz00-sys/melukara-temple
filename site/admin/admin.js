@@ -1,17 +1,19 @@
+import {createInbox} from './inbox.js';
 import {endpoint,element,mediaUrl} from '../media.js';
 import {createEditor} from './content.js';
 import {createSpecial} from './special.js';
 import {trashButtons,changeTrash} from './trash.js';
 const $=id=>document.getElementById(id);
-const website=createEditor(api),special=createSpecial(api);
+const inbox=createInbox(api),website=createEditor(api),special=createSpecial(api);
 let token='',setup=false,items=[],editing=null,previewUrl='',expiry;
 let urls=[],generation=0,mediaBusy=false;
 function page(id){
   const calendar=id==='calendar';
   $('showCalendar').setAttribute('aria-pressed',String(calendar));
   if(calendar)id='special';
-  for(const name of ['gate','library','editor','content','special'])$(name).hidden=name!==id;
-  $('areas').hidden=id!=='library'&&id!=='content'&&id!=='special';
+  for(const name of ['gate','library','editor','content','special','inbox'])$(name).hidden=name!==id;
+  $('areas').hidden=id!=='library'&&id!=='content'&&id!=='special'&&id!=='inbox';
+  $('showInbox').setAttribute('aria-pressed',String(id==='inbox'));
   $('showSpecial').setAttribute('aria-pressed',String(!calendar&&id==='special'));
   $('showStotras').setAttribute('aria-pressed','false');
   $('showContent').setAttribute('aria-pressed',String(id==='content'));
@@ -31,7 +33,7 @@ function clearCards(){
   urls=[];
 }
 function lock(reason=''){
-  website.clear();special.clear();
+  inbox.clear();website.clear();special.clear();
   clearTimeout(expiry);token='';items=[];editing=null;
   $('visibility').value=$('search').value='';
   clearCards();resetPreview();$('edit').reset();$('login').reset();$('names').replaceChildren();
@@ -74,7 +76,8 @@ $('login').onsubmit=async e=>{
     token=result.token;
     expiry=setTimeout(()=>lock('Session expired. Please sign in.'),7200000);
     mode(false);
-    if(location.hash==='#stotras'){page('content');await website.load('stotras')}
+    if(location.hash==='#feedback'){page('inbox');await inbox.load()}
+    else if(location.hash==='#stotras'){page('content');await website.load('stotras')}
     else if(location.hash==='#calendar'){page('calendar');await special.load('',true)}
     else if(location.hash==='#special'){page('special');await special.load('',false)}
     else{page('content');await website.load()}
@@ -86,7 +89,7 @@ function switchArea(id,load){
     $(id==='calendar'?'showCalendar':'showSpecial').getAttribute('aria-pressed')==='true':!$(id).hidden;
   if(active&&id==='content'&&$('showStotras').getAttribute('aria-pressed')==='true')return website.choose('offerings');
   if(active||mediaBusy||!website.mayLeave()||!special.mayLeave())return;
-  clearCards();website.clear();special.clear();page(id);load();
+  clearCards();inbox.clear();website.clear();special.clear();page(id);load();
 }
 $('showStotras').onclick=()=>{
   if(!$('content').hidden)return website.choose('stotras');
@@ -95,6 +98,7 @@ $('showStotras').onclick=()=>{
 $('showContent').onclick=()=>switchArea('content',website.load);
 $('showSpecial').onclick=()=>switchArea('special',()=>special.load('',false));
 $('showCalendar').onclick=()=>switchArea('calendar',()=>special.load('',true));
+$('showInbox').onclick=()=>switchArea('inbox',inbox.load);
 $('showGallery').onclick=()=>switchArea('library',refresh);
 $('logout').onclick=async()=>{
   if(!website.mayLeave()||!special.mayLeave())return;

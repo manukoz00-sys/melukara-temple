@@ -1,5 +1,5 @@
 import {temple} from './content.ts';
-export const pages = ['home','poojas','calendar','stotras','visit','office-bearers','contact'] as const;
+export const pages = ['home','poojas','calendar','stotras','visit','office-bearers','contact','feedback'] as const;
 type Page = typeof pages[number];
 export function pageInfo(lang:'ml'|'en',page:Page){
   const t=(en:string,mal:string)=>lang==='ml'?mal:en;
@@ -7,10 +7,11 @@ export function pageInfo(lang:'ml'|'en',page:Page){
   const labels={
     home:t('Home','ഹോം'),stotras:t('Devi Stotrangal','ദേവീ സ്തോത്രങ്ങൾ'),poojas:t('Poojas','പൂജകൾ'),calendar:t('Calendar','കലണ്ടർ'),
     visit:t('Directions','വഴികാട്ടി'), 'office-bearers':t('Office Bearers','ഭാരവാഹികൾ'),
-    contact:t('Contact','ബന്ധപ്പെടുക')
+    feedback:t('Feedback','അഭിപ്രായങ്ങൾ'),contact:t('Contact','ബന്ധപ്പെടുക')
   };
   const title=page==='home'?name+t(' | Melukara, Kerala',' | മേലുകര, കേരളം'):labels[page]+' | '+name;
   const description={
+    feedback:t('Send feedback privately to the temple administrator.','ക്ഷേത്ര അഡ്മിനെ നിങ്ങളുടെ അഭിപ്രായം അറിയിക്കുക.'),
     stotras:t('Read hymns to Devi at Puthuppallil Temple, Melukara.','മേലുകര പുത്തൂപ്പള്ളിൽ ക്ഷേത്രത്തിലെ ദേവീ സ്തോത്രങ്ങൾ.'),
     poojas:t('Monthly poojas, annual festivals, special offerings, rates by enquiry and monthly sponsors at Puthuppallil Temple, Melukara.','മേലുകര പുത്തൂപ്പള്ളിൽ ക്ഷേത്രത്തിലെ മാസപൂജ, ആണ്ടുവിശേഷങ്ങൾ, വഴിപാടുകൾ, മാസപൂജ നടത്തുന്നവർ.'),
     visit:t('Find Puthuppallil Temple, Melukara on the map and plan your visit by road, rail, on foot or by air.','മേലുകര പുത്തൂപ്പള്ളിൽ ക്ഷേത്രത്തിലേക്കുള്ള യാത്രാമാർഗങ്ങളും ഭൂപടവും.'),

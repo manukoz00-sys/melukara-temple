@@ -9,6 +9,12 @@
 - **Neon PostgreSQL** stores live data in `neondb` on the `main` branch. Two Neon Functions serve the site. `poojas` returns calendar dates. `gallery` serves text and media and handles authenticated updates.
 - **GitHub** stores the code. A push to `main` runs health checks. Netlify and Neon releases are manual.
 
+### Feedback service
+
+The `gallery` function accepts submissions at `POST /feedback`. Only an authenticated admin can read the inbox. The `temple_feedback` table uses row-level security. Anonymous records have no name or phone fields populated. The application stores no IP addresses or device identifiers with feedback.
+
+For a new environment, apply `gallery-backend/feedback.sql` once and configure `FEEDBACK_WHATSAPP` privately on the function using international digits. Keep the value out of Git and the website build. Forwarding opens a WhatsApp draft and requires manual confirmation.
+
 ## Keep the site running
 
 - Renew the domain on time. Keep private backups of the database and uploads. GitHub doesn’t back up live data.

@@ -10,7 +10,7 @@ const wording=(key,title,page=key)=>section(key,title,page,[['Malayalam','ml',14
   copy[key].map(([,mal,eng])=>[mal,eng]),{labels:copy[key].map(([label])=>label)});
 const sponsor=['വഴിപാട് നടത്തുന്നവർ · Public sponsor (optional)','ml',240,true];
 const globalPages=pages;
-const shared={metadata:pages,display:['calendar'],menu:globalPages,identity:['visit'],notices:['home','poojas'],links:['office-bearers','visit'],
+const shared={feedbackwords:pages,metadata:pages,display:['calendar'],menu:globalPages,identity:['visit'],notices:['home','poojas'],links:['office-bearers','visit'],
   sponsors:['calendar','home'],details:globalPages,visibility:globalPages};
 const lock={required:true};
 export const sections=[
@@ -72,6 +72,13 @@ export async function readSections(pool,page){
   if(!groups.length)return null;
   const {rows}=await pool.query('SELECT section,published'+(page?'':',revision,previous,edited_at')+
     ' FROM public.temple_content WHERE section=ANY($1::text[])',[groups.map(s=>s.id)]);
+  // Older saved title lists predate the footer-only feedback page.
+  for(const record of rows){
+    if(record.section!=='metadata')continue;
+    for(const field of ['published','previous']){
+      if(record[field]?.length===pages.length-1)record[field].push(sections.find(s=>s.id==='metadata').rows.at(-1));
+    }
+  }
   if(page){
     const result=Object.fromEntries(rows.map(r=>[r.section,r.published]));
     if(page==='home')result.payment??=[[contact.upi]];

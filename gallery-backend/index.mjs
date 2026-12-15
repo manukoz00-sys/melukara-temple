@@ -1,3 +1,4 @@
+import {receiveFeedback,feedbackInbox,manageFeedback} from './feedback.mjs';
 import {listPoojas,savePooja} from './special.mjs';
 import {readSections,publish} from './content.mjs';
 import {Pool} from 'pg';
@@ -179,6 +180,16 @@ export async function handle(req,pool=db){
     if(!get&&req.method!=='POST')fail('Unsupported method.',405);
     const admin=path.startsWith('/admin/');
     const session=admin?await authorize(req,pool):null;
+    if(path==='/feedback'||path==='/admin/feedback/trash'){
+      if(get)fail('Method not allowed.',405);
+      if(origin!==site)fail('Invalid origin.',403);
+      if(!admin&&req.headers.get('content-type')?.split(';')[0]!=='application/json')fail('JSON required.',415);
+      const body=await bounded(req,12000);
+      let input;
+      try{input=JSON.parse(body.toString())}catch{fail('Invalid request.')}
+      return json(await (admin?manageFeedback(pool,input,fail):receiveFeedback(pool,input,fail)));
+    }
+    if(get&&path==='/admin/feedback')return json(await feedbackInbox(pool,new URL(req.url),fail));
     const trash=/^\/admin\/(items|calendar|special)\/trash$/.exec(path);
     if(trash&&!get)return await changeTrash(req,pool,trash[1]);
     const history=/^\/admin\/(calendar|special)\/(trash|past)$/.exec(path);

@@ -19,6 +19,7 @@ openSponsors();
 const list=document.querySelector('.events');
 if(list)mountCalendar(list);
 mountText();
+if(document.getElementById('feedback-form'))import('./feedback.js').then(m=>m.mountFeedback());
 
 const copy=document.querySelector('#copy');
 if(copy){

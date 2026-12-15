@@ -1,3 +1,4 @@
+import {Feedback} from './feedback.tsx';
 import {pages,pageInfo} from './pages.ts';
 import { copy } from './wording';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -41,7 +42,7 @@ export function render(lang: Lang,page:Page='home'){
     image:base+'/temple/main.webp',description
   };
   const nav=[
-    ...pages.map(id=>({href:url(id),label:labels[id],current:id===page})),
+    ...pages.filter(id=>id!=='feedback').map(id=>({href:url(id),label:labels[id],current:id===page})),
     {href:home+'#gallery',label:t('Gallery','ഗാലറി'),current:false}
   ];
   nav.splice(1,0,{href:home+'#about',label:t('History','ചരിത്രം'),current:false});
@@ -291,11 +292,13 @@ export function render(lang: Lang,page:Page='home'){
           </div>
         </div>
       </div></section>}
+      {page==='feedback' && <Feedback ml={ml}/>}
     </main>
     <footer><div className="wrap bottom">
       <a href={home} className="brand" lang="ml"><Crest/><span>പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി<small>ലാടഗുരു ക്ഷേത്രം • മേലുകര</small></span></a>
       <a href={home+'#about'}>{t('Temple history','ക്ഷേത്രചരിത്രം')}</a>
-      <a href={url('contact')}>{labels.contact}</a>
+      <a href={url('contact')}>{t('Contact us','ബന്ധപ്പെടുക')}</a>
+      <a id="feedback-link" href={url('feedback')}>{labels.feedback}</a>
       <a href="#home">{t('Back to top','മുകളിലേക്ക്')} <ArrowUp size={17}/></a>
     </div></footer>
   </body></html>);

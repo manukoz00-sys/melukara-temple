@@ -27,6 +27,7 @@ for (const lang of ['ml','en']) {
   }
 }
 await writeFile(out+'/_redirects','/ml/  /  301\n/ml/*  /:splat  301\n');
+await cp('site/feedback.js',out+'/feedback.js');
 await cp('site/events.js',out+'/events.js');
 await cp('site/media.js',out+'/media.js');
 await cp('site/gallery.js',out+'/gallery.js');

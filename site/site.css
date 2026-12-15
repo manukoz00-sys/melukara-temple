@@ -481,3 +481,30 @@ nav a{white-space:normal;text-align:center}
   .top .brand{min-width:0}
 }
 @media(max-width:23rem){nav .mobile-donate{grid-column:auto}}
+/* Visitor feedback */
+.feedback{max-width:730px}
+.feedback .heading{margin-bottom:26px}
+.feedback .heading p{margin-top:12px;color:var(--muted);line-height:1.9}
+#feedback-form{background:#fffdf8;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,40px);box-shadow:0 10px 32px #67260909}
+#feedback-fields{border:0;min-width:0;padding:0;margin:0}
+#feedback-fields legend,.feedback label{font-weight:700;line-height:1.7;padding:0}
+.feedback-modes,.feedback-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.feedback-modes label{display:flex;gap:10px;align-items:center;min-height:56px;cursor:pointer;border-radius:12px;padding:12px 14px;border:1px solid #cbb59a}
+.feedback-modes label:has(:checked){background:#fff1d7;border-color:var(--ruby);box-shadow:inset 0 0 0 1px var(--ruby)}
+.feedback-modes input{width:20px;height:20px;margin:0;accent-color:var(--ruby);flex:none}
+.feedback-details input,.feedback textarea{display:block;background:white;font:400 1rem/1.85 DM,ML,sans-serif;border:1px solid #b69b82;color:var(--ink);border-radius:10px;padding:10px 14px;width:100%;min-width:0;margin-top:7px;resize:vertical}
+.feedback :is(input,textarea):focus-visible{outline:3px solid #ce7b0a;outline-offset:3px}
+.feedback-message{display:block;margin:22px 0 0}
+.feedback-message svg{display:inline;vertical-align:middle;margin-right:8px}
+.feedback #feedback-length{text-align:right;font-size:.86rem;color:var(--muted);margin:4px 0 14px}
+.feedback form p{line-height:1.8;font-size:.96rem;color:var(--muted)}
+.feedback-privacy{display:flex;align-items:flex-start;gap:10px;padding:14px 16px;background:#f8f0e2;border-radius:10px}
+.feedback-privacy svg{margin-top:3px}
+.feedback-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.feedback button{gap:10px;min-height:52px;margin-top:22px}
+.feedback button:disabled{opacity:.65}
+#feedback-status:not(:empty){margin-top:18px;color:var(--ruby);font-weight:700}
+@media(max-width:620px){
+  .feedback-modes,.feedback-details{grid-template-columns:1fr}
+  .feedback button{width:100%}
+}

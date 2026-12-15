@@ -27,7 +27,7 @@
       <div class="access">
         <div class="eyebrow">Puthuppallil temple</div>
         <h1>Temple admin</h1>
-        <p>Manage the pooja calendar, special poojas, Devi Stotrangal, website text and gallery media.</p>
+        <p>Manage the pooja calendar, special poojas, Devi Stotrangal, website text, gallery media and feedback.</p>
         <div class="tabs">
           <button id="signin" aria-pressed="true">Sign in</button>
           <button id="setup" aria-pressed="false">Set up access</button>
@@ -55,7 +55,24 @@
       <button id="showSpecial" aria-controls="special">Special poojas</button>
       <button id="showStotras" aria-controls="content"><span lang="ml">ദേവീ സ്തോത്രങ്ങൾ</span> · Devi Stotrangal</button>
       <button id="showGallery" aria-controls="library">Gallery</button>
+      <button id="showInbox" aria-controls="inbox">Feedback</button>
     </div>
+    <section id="inbox" hidden>
+      <div class="eyebrow" lang="ml">അഭിപ്രായങ്ങൾ</div>
+      <h1>Feedback</h1>
+      <p>Private messages, newest first. Contact details are supplied by visitors and are unverified. Forwarding opens a WhatsApp draft for your own number. Review it and tap Send.</p>
+      <div class="tools">
+        <label class="viewPicker">View<select id="inbox-view"><option value="inbox">Inbox</option><option value="trash">Trash</option></select></label>
+        <button class="btn reload" id="inbox-reload">Refresh</button>
+        <a class="back" href="/feedback/" target="_blank" rel="noopener">View form ↗</a>
+      </div>
+      <p id="inbox-status" role="status"></p>
+      <div id="inbox-items"></div>
+      <div class="tools">
+        <button class="btn reload" id="inbox-prev" hidden>Previous</button>
+        <button class="btn reload" id="inbox-next" hidden>Next</button>
+      </div>
+    </section>
     <section id="special" hidden>
       <div id="specialList">
         <div class="titlebar">

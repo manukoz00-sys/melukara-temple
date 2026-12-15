@@ -146,7 +146,10 @@ button:disabled{opacity:.6;cursor:wait}
 #textRows textarea{resize:vertical}
 #differences p{overflow-wrap:anywhere}
 #textRows label,#contentTitle{overflow-wrap:anywhere}
-@media(max-width:640px){#areas #showStotras{grid-row:3;grid-column:1/-1}}
+#inbox .tools{margin:20px 0}
+#inbox .titlebar{flex-wrap:wrap}
+.inbox-message{margin:16px 0 20px;white-space:pre-wrap;line-height:1.85}
+#inbox-items[inert]{opacity:.6}
 #textResults{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #textResults .btn{font-size:.92rem;text-align:left}
 #contentTitle:lang(ml){font-size:clamp(1.6rem,4vw,2.6rem)}

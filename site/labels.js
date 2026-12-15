@@ -10,11 +10,18 @@ export const labels={
     ['Donate','കാണിക്ക','Donate','.mobile-donate,.actions .gold'],
     ['Switch language','English','മലയാളം','.language'],
     ['Footer history','ക്ഷേത്രചരിത്രം','Temple history','.bottom a:nth-child(2)'],
-    ['Footer contact','ബന്ധപ്പെടുക','Contact','.bottom a:nth-child(3)'],
+    ['Footer contact','ബന്ധപ്പെടുക','Contact us','.bottom a:nth-child(3)'],
     ['Back to top','മുകളിലേക്ക്','Back to top','.bottom a:last-child'],
     ['Skip link','ഉള്ളടക്കത്തിലേക്ക്','Skip to content','.skip'],
     ['Menu description','പ്രധാന മെനു','Main','nav','aria-label']
   ])],
+  feedbackwords:['Feedback · footer & form labels','feedback',[
+    ['Footer link','അഭിപ്രായങ്ങൾ','Feedback','#feedback-link'],
+    ['Page title','അഭിപ്രായം അറിയിക്കുക','Share your feedback','#feedback-title'],
+    ['Introduction','ക്ഷേത്രത്തെക്കുറിച്ചുള്ള നിങ്ങളുടെ അഭിപ്രായങ്ങളും നിർദേശങ്ങളും അറിയിക്കുക.','What went well? What could we improve?','#feedback-intro'],
+    ['Message label','നിങ്ങളുടെ സന്ദേശം','Your message','#message-label'],
+    ['Send button','അഭിപ്രായം അയയ്ക്കുക','Send feedback','#feedback-button']
+  ]],
   identity:['Temple name, banner & history labels','home',[
     ['Header & footer · first line','പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി','പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി','.brand span'],
     ['Header & footer · second line','ലാടഗുരു ക്ഷേത്രം • മേലുകര','ലാടഗുരു ക്ഷേത്രം • മേലുകര','.brand small'],

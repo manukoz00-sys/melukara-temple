@@ -31,8 +31,11 @@ export async function monitor({full=true,request=fetch,pause=delay}={}){
     ['Home','/', ['id="next-two"','id="gallery"','ഭദ്രകാളി']],
     ['Calendar page','/calendar/',['id="calendar-list"','പൂജാ കലണ്ടർ']],
     ['Devi Stotrangal','/stotras/',['id="hymn-list"','ദേവീ സ്തോത്രങ്ങൾ']],
+    ['Feedback page','/feedback/',['id="feedback-form"','id="feedback-link"','id="anonymous-note"']],
+    ['Feedback script','/feedback.js',['mountFeedback','submission']],
+    ['Inbox script','/admin/inbox.js',['createInbox','admin/feedback']],
     ['Site labels','/labels.js',['labels','blocks']],
-    ['Admin sign-in','/admin/',['id="login"','Set up access','id="showSpecial"','id="showCalendar"','id="showStotras"']],
+    ['Admin sign-in','/admin/',['id="login"','Set up access','id="showSpecial"','id="showCalendar"','id="showStotras"','id="showInbox"']],
     ['Trash controls','/admin/trash.js',['trashButtons','changeTrash']],
     ['Special pooja editor','/admin/special.js',['createSpecial','admin/special','admin/calendar']],
     ['Site script','/site.js',['mountCalendar','mountGallery']],
@@ -60,7 +63,7 @@ export async function monitor({full=true,request=fetch,pause=delay}={}){
     }),probe('Website text',async()=>{
       const data=await read(gallery+'content/poojas');
       check(data&&typeof data==='object'&&!Array.isArray(data)&&
-        Object.entries(data).every(([key,rows])=>['offerings','poojas','annual','sponsors','menu','worship','months','details','visibility','notices','display','metadata'].includes(key)&&Array.isArray(rows)),
+        Object.entries(data).every(([key,rows])=>['offerings','poojas','annual','sponsors','menu','worship','months','details','visibility','notices','display','metadata','feedbackwords'].includes(key)&&Array.isArray(rows)),
         'Unexpected public text response');
     }),probe('Gallery feed',async()=>{
       const {items}=await read(gallery);
