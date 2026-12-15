@@ -30,14 +30,14 @@ export async function monitor({full=true,request=fetch,pause=delay}={}){
   const pages=[
     ['Home','/', ['id="next-two"','id="gallery"','ഭദ്രകാളി']],
     ['Calendar page','/calendar/',['id="calendar-list"','പൂജാ കലണ്ടർ']],
-    ['Admin sign-in','/admin/',['id="login"','Set up access','id="showSpecial"']],
-    ['Special pooja editor','/admin/special.js',['createSpecial','admin/special']],
+    ['Admin sign-in','/admin/',['id="login"','Set up access','id="showSpecial"','id="showCalendar"']],
+    ['Special pooja editor','/admin/special.js',['createSpecial','admin/special','admin/calendar']],
     ['Site script','/site.js',['mountCalendar','mountGallery']],
     ['Admin script','/admin/admin.js',['admin/items','setup']],
     ['Content editor','/admin/content.js',['admin/content','createEditor']],
     ['Public text script','/text.js',['mountText','applyText']],
     ['Gallery script','/gallery.js',['mountGallery']],
-    ['Calendar script','/events.js',[calendar,'mountCalendar','special-badge']],
+    ['Calendar script','/events.js',[calendar,'mountCalendar','special-badge','event-year']],
     ['Gallery configuration','/media.js',[gallery]],
   ];
   const tasks=pages.map(([name,path,markers])=>probe(name,async()=>{

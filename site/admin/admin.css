@@ -121,3 +121,12 @@ button:disabled{opacity:.6;cursor:wait}
   #special input{max-width:100%;min-width:0}
   #special .savebar{gap:9px;position:static}
 }
+#monthlyOptions label{margin-top:0}
+#monthlyHelp{margin-top:10px}
+#dateChange{background:#f5e5c7;border-left:4px solid #ad7121;padding:14px;margin-top:18px;font-weight:700}
+#specialItems .titlebar>div{min-width:0;flex:1 1 240px}
+#specialItems .titlebar button{flex-shrink:0}
+#specialItems .scheduleYear{font:700 1.45rem/1.5 DM,sans-serif;color:var(--ruby);margin-top:26px}
+#specialItems .textCard strong{display:block;margin-top:6px}
+#calendarFilter{max-width:600px}
+@media(max-width:640px){#areas{display:grid;grid-template-columns:1fr 1fr;font-size:.99rem;gap:5px 16px}}

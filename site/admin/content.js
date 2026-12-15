@@ -100,7 +100,7 @@ export function createEditor(api){
     $('differences').replaceChildren();
     $('sectionTitle').textContent=section.title;
     $('restoreText').hidden=!section.previous;
-    $('textHelp').textContent=section.help||'';
+    $('textHelp').textContent=section.id==='calendar'?'To change monthly and regular pooja dates, choose Calendar at the top.':section.help||'';
     redraw();
     $('textNotice').textContent=message;
   }

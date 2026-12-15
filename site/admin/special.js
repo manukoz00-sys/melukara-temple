@@ -15,9 +15,13 @@ export function createSpecial(api){
   const form=$('specialForm'),list=$('specialList'),editor=$('specialEditor');
   const status=$('specialStatus'),error=$('specialError'),items=$('specialItems');
   let version=0,record=null,saving=false,initial='',preview=null;
+  const monthChoice=$('monthlyChoice'),search=$('findPooja');
+  let calendar=false,months=[],rows=[];
+  const path=()=>calendar?'admin/calendar':'admin/special';
+  const monthly=value=>months.find(m=>m.ml===value?.trim().replace(/\s+/g,' ').normalize());
   const read=()=>Object.fromEntries(keys.map(k=>[k,field(k).value.trim()]));
   const dirty=()=>!editor.hidden&&JSON.stringify(read())!==initial;
-  const mayLeave=()=>!saving&&(!dirty()||window.confirm('Discard unsaved changes to this special pooja?'));
+  const mayLeave=()=>!saving&&(!dirty()||window.confirm('Discard unsaved changes to this pooja?'));
   window.addEventListener('beforeunload',event=>{
     if(dirty()){event.preventDefault();event.returnValue=true}
   });
@@ -29,21 +33,42 @@ export function createSpecial(api){
   }
   function clear(){
     version++;reset();items.replaceChildren();status.textContent='';
+    rows=[];months=[];search.value='';monthChoice.replaceChildren();
+    $('monthlyHelp').textContent=$('dateChange').textContent='';
   }
   function showPreview(on){
     form.hidden=on;$('specialReview').hidden=!on;
     error.textContent='';
-    $('specialTitle').textContent=on?'Preview special pooja':record?'Edit special pooja':'Add special pooja';
+    $('specialTitle').textContent=(on?'Preview ':record?'Edit ':'Add ')+(calendar?'pooja':'special pooja');
     $('specialTitle').focus({preventScroll:true});
     window.scrollTo(0,0);
   }
+  function syncMonth(){
+    const month=monthly(monthChoice.value);
+    field('ml').readOnly=!!month;
+    $('monthlyHelp').textContent=month?'Monthly sponsor · '+month.sponsor:
+      'Choose a month for Masapooja, or keep Regular pooja for a festival or other event.';
+  }
+  monthChoice.onchange=()=>{
+    const month=monthly(monthChoice.value);
+    if(month){
+      field('ml').value=month.ml;
+      field('en').value=month.en;
+    }else if(monthly(field('ml').value)){
+      field('ml').value=field('en').value='';
+    }
+    field('ml').setCustomValidity('');
+    syncMonth();
+  };
   function edit(item){
     record=item;
     field('date').min=today();
     for(const key of keys)field(key).value=item?.[key]||'';
+    monthChoice.value=monthly(item?.ml)?.ml||'';
+    syncMonth();
     initial=JSON.stringify(read());
     $('draftSpecial').textContent=item?.published?'Unpublish':'Save draft';
-    $('publishSpecial').textContent=item?.published?'Publish changes':'Publish special pooja';
+    $('publishSpecial').textContent=item?.published?'Publish changes':calendar?'Publish pooja':'Publish special pooja';
     list.hidden=true;editor.hidden=false;showPreview(false);
   }
   function render(item){
@@ -56,22 +81,52 @@ export function createSpecial(api){
     state.append(badge);info.append(state,heading);
     if(item.en)info.append(element('p',item.en));
     info.append(element('strong',when(item)));
-    if(item.sponsor)info.append(element('p','Sponsored by '+item.sponsor));
+    const sponsor=calendar?monthly(item.ml)?.sponsor:item.sponsor;
+    if(sponsor)info.append(element('p','Sponsored by '+sponsor));
     const button=element('button','Edit');button.className='btn reload';
-    button.setAttribute('aria-label','Edit '+item.ml);
+    button.setAttribute('aria-label','Edit '+item.ml+' · '+when(item));
     button.onclick=()=>edit(item);
     top.append(info,button);card.append(top);return card;
   }
-  async function load(message=''){
+  function renderList(message=''){
+    const query=search.value.trim().toLowerCase().normalize();
+    const filtered=rows.filter(item=>[item.date,when(item),item.ml,item.en].join(' ').toLowerCase().normalize().includes(query));
+    let year='';
+    items.replaceChildren();
+    for(const item of filtered){
+      if(calendar&&year!==item.date.slice(0,4)){
+        year=item.date.slice(0,4);
+        const heading=element('h2',year);heading.className='scheduleYear';items.append(heading);
+      }
+      items.append(render(item));
+    }
+    status.textContent=message||(filtered.length?'':query?'No matching poojas. Clear the search to see all dates.':
+      calendar?'No upcoming regular poojas.':'No upcoming special poojas. Choose “Add special pooja” to announce one.');
+  }
+  search.oninput=()=>renderList();
+  async function load(message='',regular=calendar){
     clear();
+    calendar=regular;
     const current=version;
-    $('reloadSpecial').disabled=true;
-    status.textContent=message||'Loading special poojas…';
+    $('scheduleLabel').textContent=calendar?'പൂജാ കലണ്ടർ':'വിശേഷാൽ പൂജകൾ';
+    $('scheduleHeading').textContent=calendar?'Calendar':'Special poojas';
+    $('addSpecial').textContent=calendar?'＋ Add pooja':'＋ Add special pooja';
+    $('scheduleHelp').textContent=calendar?
+      'Edit a monthly or regular pooja to change its date. Check the year before publishing. The homepage shows the next two dates.':
+      'Published announcements appear on the homepage and calendar through the end of the pooja date in Kerala.';
+    $('calendarFilter').hidden=$('monthlyOptions').hidden=!calendar;
+    $('specialSponsorLabel').hidden=calendar;
+    $('reloadSpecial').disabled=$('addSpecial').disabled=search.disabled=true;
+    status.textContent=message||'Loading poojas…';
     try{
-      const rows=await api('admin/special');
+      const result=await api(path());
       if(current!==version)return;
-      items.replaceChildren(...rows.map(render));
-      status.textContent=message||(rows.length?'':'No upcoming special poojas. Choose “Add special pooja” to announce one.');
+      rows=calendar?result.rows:result;
+      months=calendar?result.months:[];
+      monthChoice.replaceChildren(new Option('Regular pooja or festival',''),
+        ...months.map(m=>new Option(m.ml+' · '+m.en,m.ml)));
+      renderList(message);
+      $('addSpecial').disabled=search.disabled=false;
     }catch(err){
       if(current===version)status.textContent=message+' '+err.message+' Use Refresh list to try again.';
     }finally{if(current===version)$('reloadSpecial').disabled=false}
@@ -86,11 +141,15 @@ export function createSpecial(api){
     e.preventDefault();
     if(!valid())return;
     preview=read();
+    if(calendar)preview.sponsor=monthly(preview.ml)?.sponsor||'';
+    $('dateChange').hidden=!record||when(record)===when(preview);
+    $('dateChange').textContent=record?'Change from '+when(record)+' to '+when(preview):'';
     $('specialPreview').replaceChildren(...['ml','en'].map(lang=>{
       const ml=lang==='ml',card=element('div');
       card.lang=lang;card.className='textCard';
       const badge=element('span',ml?'വിശേഷാൽ പൂജ':'Special pooja');
       badge.className='special-badge';
+      if(calendar)badge.hidden=true;
       card.append(element('small',ml?'മലയാളം':'English'),badge,
         element('strong',ml?preview.ml:preview.en||preview.ml),element('p',when(preview,lang)));
       if(preview.sponsor)card.append(element('p',(ml?'വഴിപാട് നടത്തുന്നവർ · ':'Sponsored by ')+preview.sponsor));
@@ -112,9 +171,10 @@ export function createSpecial(api){
     const controls=[...form.elements,$('publishSpecial'),$('backSpecial'),$('logout')];
     controls.forEach(node=>node.disabled=true);
     try{
-      await api('admin/special',JSON.stringify(data));
+      await api(path(),JSON.stringify(data));
       if(current!==version)return;
-      const message=published?'Published on the homepage and calendar. Allow up to two minutes for both pages to refresh.':
+      const message=published?(calendar?'Published on the calendar. The next two dates appear on the homepage. Allow up to two minutes to refresh.':
+        'Published on the homepage and calendar. Allow up to two minutes for both pages to refresh.'):
         unpublish?'Unpublished and saved as a draft. Allow up to two minutes for both pages to refresh.':'Draft saved. Only the temple admin can see it.';
       window.scrollTo(0,0);
       load(message);

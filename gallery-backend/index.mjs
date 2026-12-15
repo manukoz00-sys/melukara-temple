@@ -1,4 +1,4 @@
-import {listSpecial,saveSpecial} from './special.mjs';
+import {listPoojas,savePooja} from './special.mjs';
 import {readSections,publish} from './content.mjs';
 import {Pool} from 'pg';
 import {createHash,randomBytes,timingSafeEqual,scrypt} from 'node:crypto';
@@ -154,12 +154,13 @@ export async function handle(req,pool=db){
     if(!get&&req.method!=='POST')fail('Unsupported method.',405);
     const admin=path.startsWith('/admin/');
     const session=admin?await authorize(req,pool):null;
-    if(get && path==='/admin/special')return json(await listSpecial(pool));
-    if(!get && path==='/admin/special'){
+    if(path==='/admin/special'||path==='/admin/calendar'){
+      const special=path==='/admin/special';
+      if(get)return json(await listPoojas(pool,special));
       const payload=await bounded(req,12000);
       let input;
-      try{input=JSON.parse(payload.toString())}catch{fail('Invalid special pooja.')}
-      return json(await saveSpecial(pool,input,fail));
+      try{input=JSON.parse(payload.toString())}catch{fail('Invalid pooja.')}
+      return json(await savePooja(pool,input,fail,special));
     }
     if(get && path==='/admin/content')return json(await readSections(pool));
     if(get && /^\/content\/[a-z-]+$/.test(path)){

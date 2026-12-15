@@ -441,3 +441,7 @@ dialog iframe{display:block;width:min(92vw,960px);min-height:0;aspect-ratio:16/9
 .events .special-badge:not(:first-child){margin-top:14px}
 .events .special-badge+strong{margin-top:4px}
 .upcoming .sponsor{display:grid;gap:2px}
+.events time .event-year{font:700 .96rem/1.1 DM,sans-serif;letter-spacing:.035em;color:inherit;margin-top:6px}
+.calendar .events li.new-year{display:grid;grid-template-columns:auto minmax(0,1fr);row-gap:14px}
+.calendar .events .calendar-year{grid-column:1/-1;display:flex;align-items:center;gap:14px;font:700 1.35rem/1.4 DM,sans-serif;color:var(--ruby)}
+.calendar-year::after{content:"";height:1px;flex:1;background:#d2ad73}

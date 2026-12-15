@@ -1,16 +1,24 @@
+import {sponsors} from '../site/content.ts';
+import {readSections} from './content.mjs';
+
+const months=sponsors.map(([en,ml,sponsor])=>({ml:ml+' മാസപൂജ',en:en+' Masapooja',sponsor}));
+const normalized=name=>name.trim().replace(/\s+/g,' ').normalize();
+
 // The row token also changes when a calendar owner makes a correction directly in Neon.
 const fields=`id, xmin::text AS version, to_char(pooja_date,'YYYY-MM-DD') AS date,
   to_char(time_ist,'HH24:MI') AS time, malayalam AS ml, english AS en, note_ml AS "noteMl",
   note_en AS note, special_sponsor AS sponsor, published`;
 
-export async function listSpecial(pool){
+export async function listPoojas(pool,special){
   const {rows}=await pool.query(`SELECT `+fields+` FROM public.upcoming_poojas
-    WHERE special AND pooja_date >= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kolkata')::date
-    ORDER BY pooja_date, time_ist NULLS LAST, id`);
-  return rows;
+    WHERE special=$1 AND pooja_date >= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kolkata')::date
+    ORDER BY pooja_date, time_ist NULLS LAST, id`,[special]);
+  if(special)return rows;
+  const copy=await readSections(pool,'calendar');
+  return {rows,months:months.map((m,i)=>({...m,sponsor:copy.sponsors?.[i]?.[0]??m.sponsor}))};
 }
 
-export async function saveSpecial(pool,input,fail){
+export async function savePooja(pool,input,fail,special){
   const {id,version,date,time,published}=input??{};
   const today=new Date(Date.now()+330*60000).toISOString().slice(0,10);
   if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<today||date>'2199-12-31'||
@@ -27,18 +35,40 @@ export async function saveSpecial(pool,input,fail){
   }
   const ml=text('ml',160);
   if(!ml)fail('Enter the Malayalam pooja name.');
-  const args=[date,time||null,ml,text('en',160),text('noteMl',500),text('note',500),text('sponsor',240),published];
-  if(id===undefined&&version===undefined){
-    const {rows}=await pool.query(`INSERT INTO public.upcoming_poojas
-      (pooja_date,time_ist,malayalam,english,note_ml,note_en,special_sponsor,published,special)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,true) RETURNING `+fields,args);
-    return rows[0];
-  }
-  if(!Number.isSafeInteger(id)||id<1||id>2147483647||typeof version!=='string'||!/^\d{1,10}$/.test(version))
-    fail('Choose a special pooja to edit.');
-  const {rows}=await pool.query(`UPDATE public.upcoming_poojas SET pooja_date=$1,time_ist=$2,
-    malayalam=$3,english=$4,note_ml=$5,note_en=$6,special_sponsor=$7,published=$8
-    WHERE special AND id=$9 AND xmin::text=$10 RETURNING `+fields,[...args,id,version]);
-  if(!rows.length)fail('The pooja changed. Copy your edits, refresh the list and try again.',409);
-  return rows[0];
+  const args=[date,time||null,ml,text('en',160),text('noteMl',500),text('note',500),
+    special?text('sponsor',240):null,published,special];
+  const adding=id===undefined&&version===undefined;
+  if(!adding&&(!Number.isSafeInteger(id)||id<1||id>2147483647||typeof version!=='string'||!/^\d{1,10}$/.test(version)))
+    fail('Choose a pooja to edit.');
+  const conn=await pool.connect();
+  try{
+    await conn.query('BEGIN');
+    if(!special&&published){
+      // Serialize regular calendar publishes so two editors cannot add the same date at once.
+      await conn.query('SELECT pg_advisory_xact_lock(127801, 1)');
+      const monthly=months.find(m=>m.ml===normalized(ml));
+      if(monthly)args[2]=monthly.ml;
+      const candidates=await conn.query(`SELECT malayalam,to_char(pooja_date,'YYYY-MM-DD') AS date
+        FROM public.upcoming_poojas WHERE NOT special AND published AND id<>$1
+        AND CASE WHEN $2::boolean THEN
+          pooja_date BETWEEN $3::date - interval '6 months' AND $3::date + interval '6 months'
+        ELSE pooja_date=$3::date AND time_ist IS NOT DISTINCT FROM $4::time END`,
+        [id??0,Boolean(monthly),date,time||null]);
+      const duplicate=candidates.rows.find(row=>normalized(row.malayalam)===normalized(ml));
+      if(duplicate)fail('Already scheduled for '+duplicate.date+'. Edit that entry to change its date.',409);
+    }
+    const result=adding?
+      await conn.query(`INSERT INTO public.upcoming_poojas
+        (pooja_date,time_ist,malayalam,english,note_ml,note_en,special_sponsor,published,special)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING `+fields,args):
+      await conn.query(`UPDATE public.upcoming_poojas SET pooja_date=$1,time_ist=$2,
+        malayalam=$3,english=$4,note_ml=$5,note_en=$6,special_sponsor=$7,published=$8
+        WHERE special=$9 AND id=$10 AND xmin::text=$11 RETURNING `+fields,[...args,id,version]);
+    if(!result.rows.length)fail('The pooja changed. Copy your edits, refresh the list and try again.',409);
+    await conn.query('COMMIT');
+    return result.rows[0];
+  }catch(error){
+    await conn.query('ROLLBACK');
+    throw error;
+  }finally{conn.release()}
 }

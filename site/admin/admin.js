@@ -6,9 +6,12 @@ const website=createEditor(api),special=createSpecial(api);
 let token='',setup=false,items=[],editing=null,previewUrl='',expiry;
 let urls=[],generation=0;
 function page(id){
+  const calendar=id==='calendar';
+  $('showCalendar').setAttribute('aria-pressed',String(calendar));
+  if(calendar)id='special';
   for(const name of ['gate','library','editor','content','special'])$(name).hidden=name!==id;
   $('areas').hidden=id!=='library'&&id!=='content'&&id!=='special';
-  $('showSpecial').setAttribute('aria-pressed',String(id==='special'));
+  $('showSpecial').setAttribute('aria-pressed',String(!calendar&&id==='special'));
   $('showContent').setAttribute('aria-pressed',String(id==='content'));
   $('showGallery').setAttribute('aria-pressed',String(id==='library'));
   $('logout').hidden=id==='gate';
@@ -68,17 +71,21 @@ $('login').onsubmit=async e=>{
     token=result.token;
     expiry=setTimeout(()=>lock('Session expired. Please sign in.'),7200000);
     mode(false);
-    if(location.hash==='#special'){page('special');await special.load()}
+    if(location.hash==='#calendar'){page('calendar');await special.load('',true)}
+    else if(location.hash==='#special'){page('special');await special.load('',false)}
     else{page('content');await website.load()}
   }catch(err){$('loginStatus').textContent=err.message}
   finally{$('enter').disabled=$('setup').disabled=$('signin').disabled=false}
 };
 function switchArea(id,load){
-  if(!$(id).hidden||!website.mayLeave()||!special.mayLeave())return;
+  const active=id==='calendar'||id==='special'?
+    $(id==='calendar'?'showCalendar':'showSpecial').getAttribute('aria-pressed')==='true':!$(id).hidden;
+  if(active||!website.mayLeave()||!special.mayLeave())return;
   clearCards();website.clear();special.clear();page(id);load();
 }
 $('showContent').onclick=()=>switchArea('content',website.load);
-$('showSpecial').onclick=()=>switchArea('special',special.load);
+$('showSpecial').onclick=()=>switchArea('special',()=>special.load('',false));
+$('showCalendar').onclick=()=>switchArea('calendar',()=>special.load('',true));
 $('showGallery').onclick=()=>switchArea('library',refresh);
 $('logout').onclick=async()=>{
   if(!website.mayLeave()||!special.mayLeave())return;

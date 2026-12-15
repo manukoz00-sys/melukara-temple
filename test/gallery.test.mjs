@@ -58,6 +58,37 @@ test('Owner activation, media, drafts, captions, albums, replacement, sessions a
     assert.equal((await feed()).length,1);
     assert.equal((await read(path,null,token))[0].published,false);
   });
+  await t.test('Reschedule monthly and regular poojas without duplicating or mixing years',async()=>{
+    const path='/admin/calendar',list=()=>read(path,null,token);
+    const save=row=>call(path,JSON.stringify(row),token);
+    assert.equal((await call(path)).status,401);
+    assert.equal((await call(path,'{}')).status,401);
+    const {rows,months}=await list();
+    assert.equal(months.length,12);
+    assert.equal(rows.length,1);
+    const dhanu=months.find(m=>m.en.startsWith('Dhanu'));
+    const first={...dhanu,date:'2098-12-19',published:true};
+    const created=await (await save(first)).json();
+    assert.ok(created.id,JSON.stringify(created));
+    assert.equal(created.sponsor,null);
+    assert.equal((await save({...first,date:'2098-12-20'})).status,409);
+    assert.equal((await save({...first,date:'2099-01-01'})).status,409);
+    assert.equal((await save({...first,date:'2099-12-18'})).status,200);
+    const moved=await (await save({...created,date:'2098-12-21',time:'17:15'})).json();
+    assert.equal(moved.id,created.id);
+    assert.equal((await save(created)).status,409);
+    const festival=await (await save({ml:'ഉത്സവം',date:moved.date,published:true})).json();
+    assert.equal((await save({...festival,id:undefined,version:undefined})).status,409);
+    const edited=await (await save({...festival,date:'2098-12-22',noteMl:'പുതിയ തീയതി'})).json();
+    assert.equal(edited.id,festival.id);
+    assert.equal(edited.noteMl,'പുതിയ തീയതി');
+    assert.equal((await save({...edited,published:false})).status,200);
+    const publicRows=(await db.query(query)).rows;
+    assert.deepEqual(publicRows.filter(r=>r.ml===dhanu.ml).map(r=>r.date),['2098-12-21','2099-12-18']);
+    assert.ok(publicRows.every(r=>!r.special&&r.ml!=='ഉത്സവം'));
+    const [special]=await read('/admin/special',null,token);
+    assert.equal((await save(special)).status,409);
+  });
   await t.test('Authenticated bilingual publishing, public visibility, conflicts and restore',async()=>{
     assert.equal((await call('/admin/content')).status,401);
     assert.equal((await call('/admin/content/offerings','{}')).status,401);

@@ -77,6 +77,9 @@ test('Homepage shows two dates, groups same-day poojas, and refreshes without re
   await refresh();
   assert.equal(list.children.length,1);
   assert.equal(list.children[0].children[0].dateTime,'2099-04-10');
+  rows.push({date:'2100-04-10',ml:'നാല്'});
+  await refresh();
+  assert.deepEqual(list.children.map(li=>li.children[0].children[2].textContent),['2099','2100']);
   rows.length=0;
   await refresh();
   assert.equal(list.hidden,true);

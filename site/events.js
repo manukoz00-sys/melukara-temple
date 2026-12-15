@@ -53,11 +53,20 @@ export function mountCalendar(list) {
     const visible=visibleDays(days,full,expanded);
     const signature=JSON.stringify(visible);
     if(displayed!==signature){
-      list.replaceChildren(...visible.map(([date,entries])=>{
+      list.replaceChildren(...visible.map(([date,entries],index)=>{
         const d=new Date(date+'T12:00:00+05:30');
         const item=element('li'), time=element('time'), body=element('div');
+        const year=date.slice(0,4);
+        if(full&&index>0&&year!==visible[index-1][0].slice(0,4)){
+          const divider=element('h2',year);
+          divider.className='calendar-year';
+          item.className='new-year';
+          item.append(divider);
+        }
         time.dateTime=date;
-        time.append(element('b',date.slice(-2)),element('span',month.format(d)));
+        const yearLabel=element('span',year);
+        yearLabel.className='event-year';
+        time.append(element('b',date.slice(-2)),element('span',month.format(d)),yearLabel);
         for(const entry of entries){
           if(entry.special){
             const badge=element('span',ml?'വിശേഷാൽ പൂജ':'Special pooja');
@@ -75,7 +84,7 @@ export function mountCalendar(list) {
           }
           if((full||entry.special) && entry.note)body.append(element('p',entry.note));
         }
-        body.append(element('small',week.format(d)+' · '+date.slice(0,4)));
+        body.append(element('small',week.format(d)));
         item.append(time,body);
         return item;
       }));
