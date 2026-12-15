@@ -111,6 +111,18 @@ p {
   width: min(87.5%, 1400px);
   margin-inline: auto;
 }
+.preview-note {
+  background: #ffebbf;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.55;
+  padding: 9px 16px;
+  text-align: center;
+}
+form .preview-note {
+  border-radius: 8px;
+}
 header {
   background: #42070c;
   color: #fff8e8;

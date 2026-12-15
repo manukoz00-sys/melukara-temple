@@ -9,6 +9,8 @@
   "scripts": {
     "start": "node server/start.ts",
     "build": "tsc --noEmit && vite build",
+    "build:preview": "vite build --mode demo --outDir dist-preview",
+    "start:preview": "node server/preview.mjs",
     "test": "node --test test/*.test.ts"
   },
   "dependencies": {

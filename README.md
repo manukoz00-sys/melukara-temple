@@ -4,7 +4,22 @@
 
 A Malayalam and English temple website with a public gallery, pooja requests, donation pledges, contact form and a password-protected Temple office. React and Vite serve the frontend through the same Node.js service as the API. PostgreSQL holds requests, settings and uploaded media. The illustrations and offering names are samples. This deployment starts with an empty inbox and no data from the private preview.
 
-## Deploy with free hosting
+## Leapcell test preview
+
+Use the [Leapcell dashboard](https://leapcell.io/dashboard) to create a serverless Node.js service for the `main` branch. Choose the free Hobby plan for testing only. [Section 15 of the Leapcell terms](https://docs.leapcell.io/term/) excludes production use.
+
+| Setting | Preview value |
+| --- | --- |
+| Runtime | Node.js 24.x (or 22.12+ on Node 22) |
+| Build | `npm ci --include=dev && npm run build:preview` |
+| Start | `node server/preview.mjs` |
+| Serving port | `8080` |
+| Health check | `/healthz` |
+| Secrets and database | None |
+
+Use the assigned Leapcell preview address. Leave the public temple domain separate. The preview serves only the sample site, images and fonts. It has no office, API, database or payment link. The form examples display fictional contact details. The server blocks form submission and requests to the API. Check that `/healthz` reports `"preview":true` and that `/api/temple` returns 404.
+
+## Separate full application on Render
 
 [Deploy to Render](https://render.com/deploy?repo=https://github.com/manukoz00-sys/melukara-temple)
 
@@ -19,7 +34,7 @@ A Malayalam and English temple website with a public gallery, pooja requests, do
 
 ## Optional custom domain
 
-You can use the free public onrender.com address indefinitely subject to Render's terms. There is no requirement to register a domain. If the temple registers **sreebhadrakalitemplemelukra.com**, confirm the spelling first. The requested domain uses “melukra” and the English site title uses “Melukara”.
+Reserve **ammesharanam.online** for the live site. Use these steps only if Render is selected as the live host.
 
 1. Open the web service's Settings → Custom Domains and add the registered domain.
 2. Follow the [Render DNS instructions](https://render.com/docs/custom-domains) for the registrar. Use the values shown for this service. Preserve unrelated DNS records.

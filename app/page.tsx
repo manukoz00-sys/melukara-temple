@@ -27,6 +27,7 @@ import {
   isEmail,
   isPhone,
 } from "./temple";
+const preview = import.meta.env.MODE === "demo";
 const api = "/api/temple";
 const nameML = "ശ്രീ ഭദ്രകാളി - ലാടഗുരു ക്ഷേത്രം മേലുകര";
 function Crest() {
@@ -139,7 +140,7 @@ export default function Page() {
   };
   useEffect(() => {
     lang(localStorage.getItem("lang") === "ml");
-    load();
+    if (!preview) load();
     const track = () => {
       let section = "home";
       for (const key of ["poojas", "gallery", "contact"]) {
@@ -326,6 +327,14 @@ export default function Page() {
   const donationLink = s.payment && modal === "pledge";
   return (
     <main className={ml ? "mal" : ""} id="home">
+      {preview && (
+        <div className="preview-note">
+          {t(
+            "Test preview · Sample content only. Bookings, donations and messages are disabled.",
+            "പരീക്ഷണ പതിപ്പ് · മാതൃകാ വിവരങ്ങൾ മാത്രം. ബുക്കിങ്ങും സംഭാവനകളും സന്ദേശങ്ങളും സ്വീകരിക്കുന്നില്ല.",
+          )}
+        </div>
+      )}
       <header>
         <div className="wrap top">
           <a className="brand" href="#home" onClick={() => setMenu(false)}>
@@ -572,10 +581,12 @@ export default function Page() {
           </div>
           <div className="bottom">
             <span>{nameML}</span>
-            <button onClick={() => open(admin ? "office" : "login")}>
-              <Settings size={17} />
-              {t("Temple office", "ക്ഷേത്ര ഓഫീസ്")}
-            </button>
+            {!preview && (
+              <button onClick={() => open(admin ? "office" : "login")}>
+                <Settings size={17} />
+                {t("Temple office", "ക്ഷേത്ര ഓഫീസ്")}
+              </button>
+            )}
           </div>
         </div>
       </footer>
@@ -868,7 +879,15 @@ export default function Page() {
                     </a>
                   </>
                 ) : (
-                  <form onSubmit={(e) => submit(e, modal)}>
+                  <form onSubmit={(e) => preview ? e.preventDefault() : submit(e, modal)}>
+                    {preview && (
+                      <div className="preview-note">
+                        {t(
+                          "Sample form only. Nothing is sent or saved, and no payment is taken.",
+                          "മാതൃക മാത്രം. വിവരങ്ങൾ അയയ്ക്കുകയോ സൂക്ഷിക്കുകയോ പണം ഈടാക്കുകയോ ചെയ്യില്ല.",
+                        )}
+                      </div>
+                    )}
                     {modal === "pooja" && (
                       <>
                         <label>
@@ -896,19 +915,19 @@ export default function Page() {
                           </label>
                           <label>
                             {t("Birth star (optional)", "നക്ഷത്രം (ഐച്ഛികം)")}
-                            <input name="star" maxLength={60} />
+                            <input name="star" maxLength={60} readOnly={preview} />
                           </label>
                         </div>
                       </>
                     )}
                     {modal === "pledge" && (
                       <>
-                        <p>
+                        {!preview && <p>
                           {t(
                             "Online payments are not set up yet. Leave a pledge for the temple office to follow up. No money will be taken.",
                             "ഓൺലൈൻ പേയ്‌മെന്റ് ഇപ്പോൾ ലഭ്യമല്ല. സംഭാവന നൽകാനുള്ള താത്പര്യം അറിയിക്കാം. പണം ഈടാക്കില്ല.",
                           )}
-                        </p>
+                        </p>}
                         <div className="amounts">
                           {["101", "501", "1001", "5001"].map((a) => (
                             <button
@@ -941,7 +960,9 @@ export default function Page() {
                         : t("Your name", "പേര്")}
                       <input
                         name="name"
-                        autoComplete="name"
+                        readOnly={preview}
+                        defaultValue={preview ? t("Sample devotee", "മാതൃകാ പേര്") : undefined}
+                        autoComplete={preview ? "off" : "name"}
                         maxLength={100}
                         required
                         pattern=".*\S.*"
@@ -952,44 +973,60 @@ export default function Page() {
                         "Phone number or email",
                         "ഫോൺ നമ്പർ അല്ലെങ്കിൽ ഇമെയിൽ",
                       )}
-                      <input name="contact" maxLength={150} required />
+                      <input
+                        name="contact"
+                        readOnly={preview}
+                        defaultValue={preview ? "devotee@example.com" : undefined}
+                        maxLength={150}
+                        required
+                      />
                     </label>
                     {modal === "contact" && (
                       <label>
                         {t("Your message", "സന്ദേശം")}
                         <textarea
                           name="message"
+                          readOnly={preview}
+                          defaultValue={preview ? t("What are the temple opening hours?", "ക്ഷേത്രം തുറക്കുന്നത് എപ്പോഴാണ്?") : undefined}
                           rows={4}
                           maxLength={1500}
                           required
                         />
                       </label>
                     )}
-                    <small>
-                      {modal === "pooja"
-                        ? s.offerings.length
-                          ? t(
-                              "The temple office will confirm your date and fee.",
-                              "തീയതിയും നിരക്കും ക്ഷേത്ര ഓഫീസ് സ്ഥിരീകരിക്കും.",
-                            )
-                          : t(
-                              "Sample list. The temple office must confirm your request and fee.",
-                              "മാതൃകാ പട്ടിക. അപേക്ഷയും നിരക്കും ക്ഷേത്ര ഓഫീസ് സ്ഥിരീകരിക്കണം.",
-                            )
-                        : t(
-                            "Your details go to the temple office.",
-                            "വിവരങ്ങൾ ക്ഷേത്ര ഓഫീസിന് ലഭിക്കും.",
-                          )}
-                    </small>
-                    <button className="btn dark" disabled={busy}>
-                      {busy
-                        ? t("Sending…", "അയയ്ക്കുന്നു…")
-                        : modal === "pledge"
-                          ? t("Submit Pledge", "താത്പര്യം അറിയിക്കുക")
-                          : modal === "pooja"
-                            ? t("Request Booking", "ബുക്കിങ്ങിന് അപേക്ഷിക്കുക")
-                            : t("Send Message", "സന്ദേശം അയയ്ക്കുക")}
-                    </button>
+                    {preview ? (
+                      <button className="btn dark" type="button" onClick={close}>
+                        {t("Close preview", "മാതൃക അടയ്ക്കുക")}
+                      </button>
+                    ) : (
+                      <>
+                        <small>
+                          {modal === "pooja"
+                            ? s.offerings.length
+                              ? t(
+                                  "The temple office will confirm your date and fee.",
+                                  "തീയതിയും നിരക്കും ക്ഷേത്ര ഓഫീസ് സ്ഥിരീകരിക്കും.",
+                                )
+                              : t(
+                                  "Sample list. The temple office must confirm your request and fee.",
+                                  "മാതൃകാ പട്ടിക. അപേക്ഷയും നിരക്കും ക്ഷേത്ര ഓഫീസ് സ്ഥിരീകരിക്കണം.",
+                                )
+                            : t(
+                                "Your details go to the temple office.",
+                                "വിവരങ്ങൾ ക്ഷേത്ര ഓഫീസിന് ലഭിക്കും.",
+                              )}
+                        </small>
+                        <button className="btn dark" disabled={busy}>
+                          {busy
+                            ? t("Sending…", "അയയ്ക്കുന്നു…")
+                            : modal === "pledge"
+                              ? t("Submit Pledge", "താത്പര്യം അറിയിക്കുക")
+                              : modal === "pooja"
+                                ? t("Request Booking", "ബുക്കിങ്ങിന് അപേക്ഷിക്കുക")
+                                : t("Send Message", "സന്ദേശം അയയ്ക്കുക")}
+                        </button>
+                      </>
+                    )}
                   </form>
                 )}
               </>
