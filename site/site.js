@@ -37,7 +37,7 @@ if(copy){
       window.getSelection().addRange(range);
       label.textContent=copy.dataset.select;
     }
-    timer=setTimeout(()=>label.textContent=original,3500);
+    timer=setTimeout(()=>label.textContent=copy.dataset.label||original,3500);
   });
 }
 
@@ -58,7 +58,7 @@ if(scene){
     motion.setAttribute('aria-label',running?motion.dataset.stop:motion.dataset.start);
     motion.classList.toggle('playing',running);
     if(running && !document.hidden){
-      timer=setTimeout(()=>{current=(current+1)%slides.length;renderSlide()},4000);
+      timer=setTimeout(()=>{current=(current+1)%slides.length;renderSlide()},Number(scene.dataset.seconds||4)*1000);
     }
   }
   selectors.forEach((button,index)=>button.onclick=()=>{
@@ -67,6 +67,7 @@ if(scene){
     renderSlide();
   });
   motion.onclick=()=>{running=!running;renderSlide()};
+  scene.addEventListener('timing',renderSlide);
   reduced.addEventListener('change',()=>{running=false;renderSlide()});
   document.addEventListener('visibilitychange',renderSlide);
   renderSlide();

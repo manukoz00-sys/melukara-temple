@@ -1,11 +1,111 @@
 import {endpoint,element} from './media.js';
+import {labels,blocks} from './labels.js';
 const templates=new WeakMap();
+const all=selector=>[...document.querySelectorAll(selector)];
+const find=selector=>document.querySelector(selector);
+function setText(node,value){
+  // Preserve child icons, links and named subheadings.
+  const text=[...node.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
+  if(text)text.textContent=value;
+  else node.prepend(document.createTextNode(value));
+}
+function settings(data,lang){
+  if(data.metadata){
+    const row=data.metadata[document.body.dataset.pageIndex];
+    document.title=row[lang];
+    find('[property="og:title"]').content=row[lang];
+    for(const node of all('meta[name="description"],[property="og:description"]'))node.content=row[lang+2];
+  }
+  if(data.display){
+    const scene=find('.sanctum'),list=find('.events');
+    if(scene){
+      scene.dataset.seconds=data.display[0][0];
+      scene.dispatchEvent(new Event('timing'));
+    }
+    if(list)list.dataset.limit=data.display[list.id==='calendar-list'?2:1][0];
+  }
+  for(const [id,[,,bindings]] of Object.entries(labels)){
+    if(!data[id])continue;
+    bindings.forEach((binding,i)=>{
+      const [,,,selector,attr]=binding;
+      const value=data[id][i]?.[lang];
+      for(const node of all(selector)){
+        if(id==='menu')node.classList.toggle('menu-off',!value);
+        if(!value)continue;
+        if(attr)node.setAttribute(attr,value);
+        else setText(node,value);
+      }
+    });
+  }
+  if(data.payment&&find('#upi')){
+    find('#upi').textContent=data.payment[0][0];
+    find('.upi').hidden=false;
+  }
+  const copy=find('#copy');
+  if(copy)copy.dataset.label=copy.querySelector('span').textContent;
+  const motion=find('.motion');
+  if(motion)motion.setAttribute('aria-label',motion.classList.contains('playing')?motion.dataset.stop:motion.dataset.start);
+  if(data.details){
+    const [phone,whatsapp,maps,lat,lng,station,airport]=data.details.map(row=>row[0]);
+    for(const a of all('a[href^="tel:"]')){
+      a.href='tel:+91'+phone;setText(a,phone);
+    }
+    const wa='https://wa.me/91'+whatsapp;
+    for(const a of all('a[href^="https://wa.me/"]'))a.href=wa;
+    if(find('.rates'))find('.rates').dataset.whatsapp=wa;
+    if(find('.map')){
+      const pin=lat+','+lng;
+      find('.map .btn').href=maps;
+      find('.map .text-link').href='https://earth.google.com/web/search/'+pin;
+      const satellite='https://www.google.com/maps?q='+pin+'&t=k&z=17&output=embed';
+      if(find('.map iframe').src!==satellite)find('.map iframe').src=satellite;
+      all('[data-route]').forEach((link,i)=>{
+        const origin=[null,null,station,airport][i];
+        link.href='https://www.google.com/maps/dir/?api=1&destination='+pin+'&travelmode='+(i===1?'walking':'driving')+
+          (origin?'&origin='+encodeURIComponent(origin):'');
+      });
+    }
+  }
+  const rates=find('.rates');
+  if(rates){
+    const chat=find('.offering-intro a');
+    setText(chat,(chat.dataset.label||'WhatsApp')+' · '+rates.dataset.whatsapp.slice(-10));
+    for(const row of rates.children){
+      const name=row.querySelector('span').textContent;
+      const message=rates.dataset.message||labels.worship[2][9][lang+1];
+      const description=rates.dataset.enquiry||labels.worship[2][10][lang+1];
+      const a=row.querySelector('a');
+      a.href=rates.dataset.whatsapp+'?text='+encodeURIComponent(message.replaceAll('{name}',()=>name));
+      a.setAttribute('aria-label',description.replaceAll('{name}',()=>name));
+    }
+  }
+  if(data.months)all('#sponsors tbody th').forEach((th,i)=>th.textContent=data.months[i][lang]);
+  if(data.visibility){
+    for(const node of all('.option-off'))node.classList.remove('option-off');
+    blocks.forEach(([,selector],i)=>{
+      if(data.visibility[i][0]==='Hide')for(const node of all(selector))node.classList.add('option-off');
+    });
+    document.body.classList.toggle('no-sponsors',data.visibility.at(-1)[0]==='Hide');
+  }
+  find('.events')?.dispatchEvent(new Event('sponsorschange'));
+  find('#gallery')?.dispatchEvent(new Event('wording'));
+}
 
-// Only text nodes and the preconfigured temple WhatsApp link can change here.
 export function applyText(data){
   const lang=document.documentElement.lang==='ml'?0:1;
-  const find=selector=>document.querySelector(selector);
-  const all=selector=>[...document.querySelectorAll(selector)];
+  if(data.stotras){
+    const list=find('#hymn-list');
+    find('#hymn-empty').hidden=!!data.stotras.length;
+    list.replaceChildren(...data.stotras.map(row=>{
+      const hymn=element('article'),heading=element('h2',row[lang]||row[0]),verses=element('p',row[lang+2]||row[2]);
+      heading.lang=lang&&row[1]?'en':'ml';verses.lang=lang&&row[3]?'en':'ml';
+      hymn.append(heading,verses);return hymn;
+    }));
+  }
+  function sponsored(name){
+    const note=element('small'),caption=data.notices?.[0][lang]||labels.notices[2][0][lang+1];
+    note.className='listing-sponsor';note.append(element('b',caption),element('span',name));return note;
+  }
   for(const node of all('[data-copy]')){
     const [key,i]=node.dataset.copy.split('-');
     const row=data[key]?.[i];
@@ -20,11 +120,9 @@ export function applyText(data){
     templates.set(list,example);
     list.hidden=find('.offering-intro').hidden=!data.offerings.length;
     list.replaceChildren(...data.offerings.map(row=>{
-      const li=example.cloneNode(true),a=li.querySelector('a'),name=row[lang];
-      li.querySelector('span').textContent=name;
-      a.setAttribute('aria-label',lang?'Enquire for price of '+name+' on WhatsApp':name+' നിരക്ക് വാട്സ്ആപ്പിൽ ചോദിക്കുക');
-      const message=lang?'Namaskaram, could you share the price for '+name+' at Puthuppallil Temple?':'നമസ്കാരം, '+name+' എന്ന വഴിപാടിന്റെ നിരക്ക് അറിയാമോ?';
-      a.href=list.dataset.whatsapp+'?text='+encodeURIComponent(message);
+      const li=example.cloneNode(true),name=li.querySelector('span');
+      name.textContent=row[lang];
+      if(row[2]){const container=element('div');name.replaceWith(container);container.append(name,sponsored(row[2]))}
       return li;
     }));
   }
@@ -32,6 +130,7 @@ export function applyText(data){
     find('.worship tbody').closest('div').hidden=!data.annual.length;
     find('.worship tbody').replaceChildren(...data.annual.map(row=>{
       const tr=element('tr'),th=element('th',row[lang]);th.scope='row';
+      if(row[4])th.append(sponsored(row[4]));
       tr.append(th,element('td',row[lang+2]));return tr;
     }));
   }
@@ -41,12 +140,11 @@ export function applyText(data){
       td.parentElement.hidden=!td.textContent;
     });
     for(const node of all('#sponsors,.monthly a[href="#sponsors"]'))node.hidden=!data.sponsors.some(row=>row.length);
-    const list=find('#calendar-list');
+    const list=find('.events');
     if(list){
       const months=JSON.parse(list.dataset.sponsors);
       months.forEach((month,i)=>month[2]=data.sponsors[i][0]||'');
       list.dataset.sponsors=JSON.stringify(months);
-      list.dispatchEvent(new Event('sponsorschange'));
     }
   }
   if(data.history){
@@ -94,6 +192,7 @@ export function applyText(data){
     find('.members').parentElement.hidden=!data.members.length;
     find('.members').replaceChildren(...data.members.map(([name])=>element('li',name)));
   }
+  settings(data,lang);
 }
 
 export function mountText(){

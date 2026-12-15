@@ -447,3 +447,37 @@ dialog iframe{display:block;width:min(92vw,960px);min-height:0;aspect-ratio:16/9
 .calendar-year::after{content:"";height:1px;flex:1;background:#d2ad73}
 .about:has(.timeline[hidden]),.worship:has(>div[hidden]),.committee:has(>section[hidden]),.patrons:has(>div[hidden]){grid-template-columns:1fr}
 .committee:not(:has(>section:not([hidden]))),.patrons:not(:has(>div:not([hidden]))){display:none}
+.menu-off,.option-off,.no-sponsors .sponsor{display:none!important}
+.intro h1 b{font-weight:inherit}
+.intro,.brand,nav a,.events .sponsor,.hymns,.listing-sponsor{overflow-wrap:anywhere}
+nav{flex-wrap:wrap;justify-content:center;row-gap:0;min-width:0}
+nav a{white-space:normal;text-align:center}
+.top .brand,.actions{flex:none}
+.top .brand{max-width:28vw}
+.actions{max-width:35vw}
+.actions a{min-width:0;overflow-wrap:anywhere}
+.hymns{max-width:860px;min-height:55vh;text-align:center}
+#hymn-empty,#hymn-list article{padding:clamp(22px,5vw,52px) clamp(14px,4vw,48px);border:1px solid var(--line);border-radius:18px;background:#f9efde}
+#hymn-list article+article{margin-top:24px}
+#hymn-list h2{margin:0 auto 1.2rem;color:var(--ruby);font-size:clamp(1.25rem,2.4vw,2rem)}
+#hymn-list p,#hymn-empty{white-space:pre-wrap;font:400 clamp(1.05rem,2vw,1.25rem)/2.1 DM,ML,sans-serif}
+.listing-sponsor{display:grid;margin-top:.45rem;gap:2px;color:var(--muted);font-weight:400}
+.listing-sponsor b{font-size:.84rem;color:#813414}
+.rates .listing-sponsor span,.listing-sponsor span{font-size:.93rem;font-weight:400}
+.rates li>div{min-width:0}
+.rates a{max-width:44%;overflow-wrap:anywhere}
+@media(760px < width <= 1440px){
+  html{scroll-padding-top:146px}
+  .top{display:grid;grid-template-columns:1fr auto;row-gap:0;width:94%}
+  .actions{grid-area:1/2}
+  .top .brand,.actions{min-height:62px}
+  nav{grid-area:2/1/3/3;gap:0 1.65vw;border-top:1px solid #ffffff30}
+}
+@media(max-width:1440px){.top .brand{max-width:100%}}
+@media(max-width:760px){
+  nav{white-space:normal}
+  .actions{max-width:32vw}
+  nav .mobile-donate{grid-column:1/-1}
+  .top .brand{min-width:0}
+}
+@media(max-width:23rem){nav .mobile-donate{grid-column:auto}}

@@ -31,6 +31,7 @@ await cp('site/events.js',out+'/events.js');
 await cp('site/media.js',out+'/media.js');
 await cp('site/gallery.js',out+'/gallery.js');
 await cp('site/text.js',out+'/text.js');
+await cp('site/labels.js',out+'/labels.js');
 await cp('site/admin',out+'/admin',{recursive:true});
 await cp('site/site.css',out+'/site.css');
 await cp('site/site.js',out+'/site.js');

@@ -37,7 +37,7 @@ export async function savePooja(pool,input,fail,special){
   const ml=text('ml',160);
   if(!ml)fail('Enter the Malayalam pooja name.');
   const args=[date,time||null,ml,text('en',160),text('noteMl',500),text('note',500),
-    special?text('sponsor',240):null,published,special];
+    input.hideSponsor===true?'':text('sponsor',240),published,special];
   const adding=id===undefined&&version===undefined;
   if(!adding&&(!Number.isSafeInteger(id)||id<1||id>2147483647||typeof version!=='string'||!/^\d{1,10}$/.test(version)))
     fail('Choose a pooja to edit.');

@@ -20,7 +20,18 @@ export function createSpecial(api){
   let calendar=false,months=[],rows=[];
   const path=()=>calendar?'admin/calendar':'admin/special';
   const monthly=value=>months.find(m=>m.ml===value?.trim().replace(/\s+/g,' ').normalize());
-  const read=()=>Object.fromEntries(keys.map(k=>[k,field(k).value.trim()]));
+  const hide=$('hideSponsor');
+  const read=()=>({...Object.fromEntries(keys.map(k=>[k,field(k).value.trim()])),hideSponsor:hide.checked});
+  const sponsorOf=item=>item.hideSponsor||item.sponsor===''?'':item.sponsor||monthly(item.ml)?.sponsor;
+  function sponsorHint(){
+    const month=monthly(field('ml').value);
+    $('hideSponsorRow').hidden=!month;
+    if(!month)hide.checked=false;
+    field('sponsor').disabled=hide.checked;
+    field('sponsor').placeholder=month?.sponsor||'Name or names';
+    $('sponsorHint').textContent=month?'Leave blank to use the monthly list. A name here applies to this date only.':'Only enter names approved for public display.';
+  }
+  hide.onchange=sponsorHint;
   const dirty=()=>!editor.hidden&&JSON.stringify(read())!==initial;
   const mayLeave=()=>!saving&&(!dirty()||window.confirm('Discard unsaved changes to this pooja?'));
   window.addEventListener('beforeunload',event=>{
@@ -47,6 +58,7 @@ export function createSpecial(api){
   function syncMonth(){
     const month=monthly(monthChoice.value);
     field('ml').readOnly=!!month;
+    sponsorHint();
     $('monthlyHelp').textContent=month?'Monthly sponsor · '+(month.sponsor||'Unassigned'):
       'Choose a month for Masapooja, or keep Regular pooja for a festival or other event.';
   }
@@ -66,6 +78,7 @@ export function createSpecial(api){
     $('deletePooja').hidden=!item;
     field('date').min=today();
     for(const key of keys)field(key).value=item?.[key]||'';
+    hide.checked=item?.sponsor==='';
     monthChoice.value=monthly(item?.ml)?.ml||'';
     syncMonth();
     initial=JSON.stringify(read());
@@ -104,7 +117,7 @@ export function createSpecial(api){
     state.append(badge);info.append(state,heading);
     if(item.en)info.append(element('p',item.en));
     info.append(element('strong',when(item)));
-    const sponsor=calendar?monthly(item.ml)?.sponsor:item.sponsor;
+    const sponsor=sponsorOf(item);
     if(sponsor)info.append(element('p','Sponsored by '+sponsor));
     const button=element('button','Edit');button.className='btn reload';
     button.setAttribute('aria-label','Edit '+item.ml+' · '+when(item));
@@ -116,7 +129,7 @@ export function createSpecial(api){
   }
   function renderList(message=''){
     const query=search.value.trim().toLowerCase().normalize();
-    const filtered=rows.filter(item=>[item.date,when(item),item.ml,item.en].join(' ').toLowerCase().normalize().includes(query));
+    const filtered=rows.filter(item=>[item.date,when(item),item.ml,item.en,sponsorOf(item)].join(' ').toLowerCase().normalize().includes(query));
     let year='';
     items.replaceChildren();
     for(const item of filtered){
@@ -140,10 +153,10 @@ export function createSpecial(api){
     $('scheduleHeading').textContent=calendar?'Calendar':'Special poojas';
     $('addSpecial').textContent=calendar?'＋ Add pooja':'＋ Add special pooja';
     $('scheduleHelp').textContent=calendar?
-      'Edit a monthly or regular pooja to change its date. Check the year before publishing. The homepage shows the next two dates.':
+      'Edit a monthly or regular pooja to change its date. Check the year before publishing. Change how many dates appear under Website content → Slideshow & calendar options.':
       'Published announcements appear on the homepage and calendar through the end of the pooja date in Kerala.';
     $('calendarFilter').hidden=$('monthlyOptions').hidden=!calendar;
-    $('specialSponsorLabel').hidden=calendar;
+
     $('reloadSpecial').disabled=$('addSpecial').disabled=search.disabled=true;
     status.textContent=message||'Loading poojas…';
     try{
@@ -164,12 +177,12 @@ export function createSpecial(api){
     field('ml').setCustomValidity(field('ml').value.trim()?'':'Enter a Malayalam name.');
     return form.reportValidity();
   }
-  field('ml').oninput=()=>field('ml').setCustomValidity('');
+  field('ml').oninput=()=>{field('ml').setCustomValidity('');sponsorHint()};
   form.onsubmit=e=>{
     e.preventDefault();
     if(!valid())return;
     preview=read();
-    if(calendar)preview.sponsor=monthly(preview.ml)?.sponsor||'';
+    const displaySponsor=sponsorOf({...preview,sponsor:preview.sponsor||null});
     $('dateChange').hidden=!record||when(record)===when(preview);
     $('dateChange').textContent=record?'Change from '+when(record)+' to '+when(preview):'';
     $('specialPreview').replaceChildren(...['ml','en'].map(lang=>{
@@ -180,7 +193,7 @@ export function createSpecial(api){
       if(calendar)badge.hidden=true;
       card.append(element('small',ml?'മലയാളം':'English'),badge,
         element('strong',ml?preview.ml:preview.en||preview.ml),element('p',when(preview,lang)));
-      if(preview.sponsor)card.append(element('p',(ml?'വഴിപാട് നടത്തുന്നവർ · ':'Sponsored by ')+preview.sponsor));
+      if(displaySponsor)card.append(element('p',(ml?'വഴിപാട് നടത്തുന്നവർ · ':'Sponsored by ')+displaySponsor));
       const note=ml?preview.noteMl||preview.note:preview.note||preview.noteMl;
       if(note)card.append(element('p',note));
       return card;
@@ -193,7 +206,7 @@ export function createSpecial(api){
     if(unpublish&&!window.confirm('Hide this pooja from both pages and keep the published details as a draft? Unsaved field edits will be discarded.'))return;
     if(!published&&!unpublish&&!valid())return;
     const values=published?preview:unpublish?record:read();
-    const data={...values,published,id:record?.id,version:record?.version};
+    const data={...values,hideSponsor:unpublish?record.sponsor==='':values.hideSponsor,published,id:record?.id,version:record?.version};
     const current=version;
     saving=true;error.textContent='Saving…';
     const controls=[...form.elements,$('publishSpecial'),$('backSpecial'),$('logout')];
@@ -201,7 +214,7 @@ export function createSpecial(api){
     try{
       await api(path(),JSON.stringify(data));
       if(current!==version)return;
-      const message=published?(calendar?'Published on the calendar. The next two dates appear on the homepage. Allow up to two minutes to refresh.':
+      const message=published?(calendar?'Published on the calendar. Upcoming dates appear on the homepage. Allow up to two minutes to refresh.':
         'Published on the homepage and calendar. Allow up to two minutes for both pages to refresh.'):
         unpublish?'Unpublished and saved as a draft. Allow up to two minutes for both pages to refresh.':'Draft saved. Only the temple admin can see it.';
       window.scrollTo(0,0);

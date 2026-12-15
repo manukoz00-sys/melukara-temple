@@ -1,3 +1,4 @@
+import {pages,pageInfo} from './pages.ts';
 import { copy } from './wording';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
@@ -11,7 +12,7 @@ import { base, temple, contact, offerings, annual, sponsors, patrons, officeBear
 
 
 export const paths = { ml:'/', en:'/en/' };
-export const pages = ['home','poojas','calendar','visit','office-bearers','contact'] as const;
+export {pages};
 type Page = typeof pages[number];
 function path(lang:Lang,page:Page) {
   return paths[lang]+(page==='home'?'':page+'/');
@@ -27,27 +28,10 @@ type Lang = 'ml'|'en';
 export function render(lang: Lang,page:Page='home'){
   const ml=lang==='ml', other=ml?'en':'ml';
   const t=(en:string,mal:string)=>ml?mal:en;
-  const name=temple[lang];
-  const labels={
-    home:t('Home','ഹോം'),poojas:t('Poojas','പൂജകൾ'),calendar:t('Calendar','കലണ്ടർ'),
-    visit:t('Directions','വഴികാട്ടി'), 'office-bearers':t('Office Bearers','ഭാരവാഹികൾ'),
-    contact:t('Contact','ബന്ധപ്പെടുക')
-  };
+  const {labels,title,description}=pageInfo(lang,page);
   const home=paths[lang];
   const url=(p:Page)=>path(lang,p);
   const canonical=base+url(page);
-  const title=page==='home'?name+t(' | Melukara, Kerala',' | മേലുകര, കേരളം'):labels[page]+' | '+name;
-  const description={
-    poojas:t('Monthly poojas, annual festivals, special offerings, rates by enquiry and monthly sponsors at Puthuppallil Temple, Melukara.','മേലുകര പുത്തൂപ്പള്ളിൽ ക്ഷേത്രത്തിലെ മാസപൂജ, ആണ്ടുവിശേഷങ്ങൾ, വഴിപാടുകൾ, മാസപൂജ നടത്തുന്നവർ.'),
-    visit:t('Find Puthuppallil Temple, Melukara on the map and plan your visit by road, rail, on foot or by air.','മേലുകര പുത്തൂപ്പള്ളിൽ ക്ഷേത്രത്തിലേക്കുള്ള യാത്രാമാർഗങ്ങളും ഭൂപടവും.'),
-    calendar:t('Upcoming poojas and festival announcements at Puthuppallil Sree Bhadrakali Ladaguru Temple, Melukara.','മേലുകര പുത്തൂപ്പള്ളിൽ ക്ഷേത്രത്തിലെ പൂജാ തീയതികളും പുതിയ അറിയിപ്പുകളും.'),
-    'office-bearers':t('Current office bearers of Puthuppallil Sree Bhadrakali Ladaguru Temple, Melukara, and temple contact details.','മേലുകര പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി ലാടഗുരു ക്ഷേത്രത്തിലെ നിലവിലെ ഭാരവാഹികളും ക്ഷേത്രവുമായി ബന്ധപ്പെടാനുള്ള വിവരങ്ങളും.'),
-    contact:t('Contact Puthuppallil Temple, Melukara by phone or WhatsApp to arrange offerings or enquire about prices and timings.','പൂജാസമയം, വഴിപാട് നിരക്കുകൾ, മുൻകൂട്ടിയുള്ള ക്രമീകരണങ്ങൾ എന്നിവയ്ക്ക് മേലുകര പുത്തൂപ്പള്ളിൽ ക്ഷേത്രവുമായി ബന്ധപ്പെടുക.'),
-    home:t(
-    'Visit Puthuppallil Temple in Melukara, Kerala. Explore the history of Sree Bhadrakali and Ladaguru, upcoming poojas, offerings and directions to the temple by the Pampa River.',
-    'മേലുകര പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി ലാടഗുരു ക്ഷേത്രത്തിന്റെ ചരിത്രം, മാസപൂജാ തീയതികൾ, വഴിപാടുകൾ, ആണ്ടുവിശേഷങ്ങൾ, ക്ഷേത്രത്തിലെത്താനുള്ള വഴി.'
-    )
-  }[page];
   const schema={
     '@context':'https://schema.org','@type':'HinduTemple','@id':base+'/#temple',
     name:temple.en,alternateName:[temple.ml,'Puthuppallil Temple, Melukara','Puthuppallil Bhagavati Temple, Melukara'],
@@ -76,7 +60,7 @@ export function render(lang: Lang,page:Page='home'){
   function events(short:boolean){
     return <>
       <ol className="events" id={short?'next-two':'calendar-list'} hidden
-        data-sponsors={short?undefined:JSON.stringify(sponsors)}/>
+        data-sponsors={JSON.stringify(sponsors)}/>
       <p className="empty" hidden role="status" data-empty={t('New dates will be announced here.','പുതിയ തീയതികൾ ഇവിടെ അറിയിക്കുന്നതാണ്.')}
         data-error={t('The calendar is unavailable. Contact the temple to confirm dates.','കലണ്ടർ ഇപ്പോൾ ലഭ്യമല്ല. തീയതികൾ അറിയാൻ ക്ഷേത്രവുമായി ബന്ധപ്പെടുക.')}>
         {t('Loading poojas…','പൂജാ വിവരങ്ങൾ ശേഖരിക്കുന്നു…')}
@@ -98,12 +82,12 @@ export function render(lang: Lang,page:Page='home'){
     <link rel="icon" href="/favicon.svg"/><link rel="stylesheet" href="/site.css"/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
     <script type="module" src="/site.js"/>
-  </head><body id="home" data-page={page}>
+  </head><body id="home" data-page={page} data-page-index={pages.indexOf(page)}>
     <a href="#main" className="skip">{t('Skip to content','ഉള്ളടക്കത്തിലേക്ക്')}</a>
     <header><div className="wrap top">
       <a className="brand" href={home} lang="ml"><Crest/><span>പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി<small>ലാടഗുരു ക്ഷേത്രം • മേലുകര</small></span></a>
-      <nav id="navigation" aria-label={t('Main','പ്രധാന മെനു')}>{nav.map(({href,label,current})=>
-        <a key={href} href={href} aria-current={current?'page':undefined}>{label}</a>)}
+      <nav id="navigation" aria-label={t('Main','പ്രധാന മെനു')}>{nav.map(({href,label,current},i)=>
+        <a key={href} data-menu={i} href={href} aria-current={current?'page':undefined}>{label}</a>)}
         <a className="mobile-donate" href={home+'#donate'}>{t('Donate','കാണിക്ക')}</a>
       </nav>
       <div className="actions">
@@ -130,7 +114,7 @@ export function render(lang: Lang,page:Page='home'){
         </div>
         <div className="wrap hero-inner"><div className="intro">
           <div className="location"><i/>{t('Melukara, Kerala','മേലുകര, കേരളം')}<i/></div>
-          <h1><span>{t('Puthuppallil','പുത്തൂപ്പള്ളിൽ')}</span>{' '}{t('Sree Bhadrakali','ശ്രീ ഭദ്രകാളി')}<br/>{' '}{t('Ladaguru Temple','ലാടഗുരു ക്ഷേത്രം')}</h1>
+          <h1><span>{t('Puthuppallil','പുത്തൂപ്പള്ളിൽ')}</span>{' '}<b>{t('Sree Bhadrakali','ശ്രീ ഭദ്രകാളി')}</b><br/>{' '}<b>{t('Ladaguru Temple','ലാടഗുരു ക്ഷേത്രം')}</b></h1>
           <div className="verse" lang="ml">
             <h2><i/>ഭദ്രകാളീധ്യാനശ്ലോകം<i/></h2>
             <p>{prayer.map(line=><span key={line}>{line}</span>)}</p>
@@ -183,9 +167,9 @@ export function render(lang: Lang,page:Page='home'){
           <div><h2 data-copy="home-2">{copy.home[2][ml?1:2]}</h2>
             <p data-copy="home-3">{copy.home[3][ml?1:2]}</p>
           </div>
-          <div className="upi">
+          <div className="upi" hidden>
             <span>UPI ID</span>
-            <strong id="upi">{contact.upi}</strong>
+            <strong id="upi"/>
             <button className="btn gold" id="copy" data-success={t('UPI ID copied','ഐഡി പകർത്തി')}
               data-select={t('Select and copy the ID above','മുകളിലെ ഐഡി തിരഞ്ഞെടുത്ത് പകർത്തുക')}>
               <Copy size={17}/><span aria-live="polite">{copyLabel}</span>
@@ -194,6 +178,11 @@ export function render(lang: Lang,page:Page='home'){
         </div>
       </section>
       </>}
+      {page==='stotras' && <section className="wrap section hymns">
+        <div className="heading"><Lotus/><h1 className="page-title">{labels.stotras}</h1></div>
+        <div id="hymn-list" />
+        <p id="hymn-empty">{t('Hymns to Devi will be added here soon.','ദേവീ സ്തോത്രങ്ങൾ ഉടൻ ഇവിടെ ചേർക്കുന്നതാണ്.')}</p>
+      </section>}
       {page==='poojas' && <section id="poojas" className="tint"><div className="wrap section">
         <div className="heading reveal"><Lotus/><h1 data-copy="poojas-0" className="page-title">{copy.poojas[0][ml?1:2]}</h1></div>
         <div className="worship">
@@ -291,7 +280,7 @@ export function render(lang: Lang,page:Page='home'){
           <h1 data-copy="visit-0" className="page-title">{copy.visit[0][ml?1:2]}</h1>
           <address data-copy="visit-1">{copy.visit[1][ml?1:2]}</address>
           <div className="travel">{travel.map(({icon:Icon,title,text,link},i)=>
-            <a href={link} key={title} {...external}><Icon size={22}/><div><strong>{title} <ArrowUpRight size={14}/></strong><p data-copy={'visit-'+(i+2)}>{text}</p></div></a>)}</div>
+            <a data-route={i} href={link} key={title} {...external}><Icon size={22}/><div><strong>{title} <ArrowUpRight size={14}/></strong><p data-copy={'visit-'+(i+2)}>{text}</p></div></a>)}</div>
         </div>
         <div className="map">
           <iframe title={t('Satellite view of the temple','ക്ഷേത്രത്തിന്റെ ഉപഗ്രഹദൃശ്യം')} loading="lazy"

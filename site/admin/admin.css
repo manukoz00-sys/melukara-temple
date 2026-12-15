@@ -140,3 +140,15 @@ button:disabled{opacity:.6;cursor:wait}
 .viewPicker select{margin:0}
 #specialItems .titlebar>.trashTools{flex:0 1 auto}
 #specialItems[inert],#library[inert],#editor[inert]{opacity:.64}
+#areas button{line-height:1.65}
+#sponsorHint{display:block;font-weight:400;line-height:1.65;margin-top:7px}
+#special #hideSponsor{width:22px;flex:none}
+#textRows textarea{resize:vertical}
+#differences p{overflow-wrap:anywhere}
+#textRows label,#contentTitle{overflow-wrap:anywhere}
+@media(max-width:640px){#areas #showStotras{grid-row:3;grid-column:1/-1}}
+#textResults{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#textResults .btn{font-size:.92rem;text-align:left}
+#contentTitle:lang(ml){font-size:clamp(1.6rem,4vw,2.6rem)}
+#contentTitle{font-size:clamp(2rem,4vw,3.4rem);line-height:1.4}
+.bar .brand{flex:0 1 auto}

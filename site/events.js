@@ -13,15 +13,15 @@ export function upcoming(rows,today,lang,sponsors=[]) {
     const note=lang==='ml'?row.noteMl||row.note:row.note||row.noteMl;
     if(!days.has(row.date))days.set(row.date,[]);
     const special=row.special===true;
-    const sponsor=special?row.sponsor:byPooja.get(row.ml.trim().replace(/\s+/g,' ').normalize());
+    const sponsor=row.sponsor??(special?undefined:byPooja.get(row.ml.trim().replace(/\s+/g,' ').normalize()));
     days.get(row.date).push({title,note,time:row.time,sponsor,special});
   }
   return [...days].sort(([a],[b])=>a.localeCompare(b));
 }
 
 // Keep later specials in view without repeating entries already inside the date window.
-export function visibleDays(days,full,expanded){
-  const limit=full?(expanded?days.length:4):2;
+export function visibleDays(days,full,expanded,count){
+  const limit=full&&expanded?days.length:Number(count)||(full?4:2);
   return days.flatMap(([date,entries],index)=>{
     if(index<limit)return [[date,entries]];
     const specials=entries.filter(entry=>entry.special);
@@ -34,7 +34,7 @@ export function mountCalendar(list) {
   const lang=document.documentElement.lang;
   const ml=lang==='ml';
   const full=list.id==='calendar-list';
-  let sponsors=full?JSON.parse(list.dataset.sponsors || '[]'):[];
+  let sponsors=JSON.parse(list.dataset?.sponsors || '[]');
   const more=document.querySelector('#all-dates');
   const status=list.nextElementSibling;
   status.hidden=false;
@@ -50,7 +50,7 @@ export function mountCalendar(list) {
   }
   function draw(){
     const days=upcoming(rows,keralaDay(),lang,sponsors);
-    const visible=visibleDays(days,full,expanded);
+    const visible=visibleDays(days,full,expanded,list.dataset?.limit);
     const signature=JSON.stringify(visible);
     if(displayed!==signature){
       list.replaceChildren(...visible.map(([date,entries],index)=>{
@@ -69,7 +69,7 @@ export function mountCalendar(list) {
         time.append(element('b',date.slice(-2)),element('span',month.format(d)),yearLabel);
         for(const entry of entries){
           if(entry.special){
-            const badge=element('span',ml?'വിശേഷാൽ പൂജ':'Special pooja');
+            const badge=element('span',list.dataset.badge??(ml?'വിശേഷാൽ പൂജ':'Special pooja'));
             badge.className='special-badge';
             body.append(badge);
           }
@@ -78,8 +78,8 @@ export function mountCalendar(list) {
           if(entry.sponsor){
             const sponsor=element('p'), name=element('span',entry.sponsor);
             sponsor.className='sponsor';
-            if(!entry.special)name.lang='ml';
-            sponsor.append(element('span',ml?'വഴിപാട് നടത്തുന്നവർ':'Sponsored by'),name);
+            name.lang=/[ഀ-ൿ]/.test(entry.sponsor)?'ml':'en';
+            sponsor.append(element('span',list.dataset.sponsorLabel??(ml?'വഴിപാട് നടത്തുന്നവർ':'Sponsored by')),name);
             body.append(sponsor);
           }
           if((full||entry.special) && entry.note)body.append(element('p',entry.note));
@@ -94,14 +94,18 @@ export function mountCalendar(list) {
     status.hidden=!!days.length;
     status.textContent=status.dataset.empty;
     if(more){
-      more.hidden=visibleDays(days,true,false).length===days.length;
+      more.hidden=visibleDays(days,true,false,list.dataset?.limit).length===days.length;
       more.setAttribute('aria-expanded',String(expanded));
       more.querySelector('span').textContent=expanded?more.dataset.less:more.dataset.more;
     }
   }
-  if(full)list.addEventListener('sponsorschange',()=>{
+  list.addEventListener?.('sponsorschange',()=>{
     sponsors=JSON.parse(list.dataset.sponsors);
-    if(lastGood && !list.hidden)draw();
+    displayed='';
+    if(lastGood&&!list.hidden)draw();
+    else if(status.dataset.failed)status.textContent=status.dataset.error;
+    else if(lastGood)status.textContent=status.dataset.empty;
+    else if(status.dataset.loading)status.textContent=status.dataset.loading;
   });
   more?.addEventListener('click',()=>{
     expanded=!expanded;
@@ -118,6 +122,7 @@ export function mountCalendar(list) {
       if(!response.ok)throw new Error('Calendar unavailable');
       const next=await response.json();
       upcoming(next,keralaDay(),lang);
+      delete status.dataset.failed;
       rows=next;
       draw();
       lastGood=Date.now();
@@ -127,6 +132,7 @@ export function mountCalendar(list) {
         list.hidden=true;
         if(more)more.hidden=true;
         status.hidden=false;
+        status.dataset.failed='1';
         status.textContent=status.dataset.error;
       }
     }finally{

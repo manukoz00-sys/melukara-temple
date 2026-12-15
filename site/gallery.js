@@ -63,10 +63,17 @@ export function mountGallery(root){
     }));
     for(const btn of albums.children)btn.setAttribute('aria-pressed',String(btn.value===album));
   }
+  function wording(){
+    const first=albums.querySelector('button');
+    if(first)first.textContent=root.dataset.all||t('All','എല്ലാം');
+    const state=status.dataset.state;
+    if(state&&root.dataset[state])status.textContent=root.dataset[state];
+  }
+  root.addEventListener('wording',wording);
   async function load(){
     if(loading||dialog.open)return;
     loading=true;retry.hidden=true;
-    if(!items.length)status.textContent=t('Loading gallery…','ചിത്രങ്ങൾ ശേഖരിക്കുന്നു…');
+    if(!items.length){status.dataset.state='loading';status.textContent=root.dataset.loading||t('Loading gallery…','ചിത്രങ്ങൾ ശേഖരിക്കുന്നു…')}
     try{
       const res=await fetch(endpoint,{credentials:'omit',signal:AbortSignal.timeout(18000)});
       if(!res.ok)throw Error();
@@ -83,12 +90,12 @@ export function mountGallery(root){
         render();
       }
       status.hidden=!!items.length;
-      status.textContent=t('No gallery items yet.','ചിത്രങ്ങൾ പിന്നീട് ചേർക്കുന്നതാണ്.');
+      status.dataset.state='empty';status.textContent=t('No gallery items yet.','ചിത്രങ്ങൾ പിന്നീട് ചേർക്കുന്നതാണ്.');
     }catch{
       status.hidden=false;
-      status.textContent=t('Unable to refresh the gallery.','ഗാലറി പുതുക്കാൻ കഴിഞ്ഞില്ല.');
+      status.dataset.state='error';status.textContent=t('Unable to refresh the gallery.','ഗാലറി പുതുക്കാൻ കഴിഞ്ഞില്ല.');
       retry.hidden=false;
-    }finally{loading=false}
+    }finally{loading=false;wording()}
   }
   retry.onclick=load;
   load();

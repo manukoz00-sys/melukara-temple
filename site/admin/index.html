@@ -27,7 +27,7 @@
       <div class="access">
         <div class="eyebrow">Puthuppallil temple</div>
         <h1>Temple admin</h1>
-        <p>Manage the pooja calendar, special poojas, website text and gallery media.</p>
+        <p>Manage the pooja calendar, special poojas, Devi Stotrangal, website text and gallery media.</p>
         <div class="tabs">
           <button id="signin" aria-pressed="true">Sign in</button>
           <button id="setup" aria-pressed="false">Set up access</button>
@@ -53,6 +53,7 @@
       <button id="showContent" aria-controls="content">Website content</button>
       <button id="showCalendar" aria-controls="special">Calendar</button>
       <button id="showSpecial" aria-controls="special">Special poojas</button>
+      <button id="showStotras" aria-controls="content"><span lang="ml">ദേവീ സ്തോത്രങ്ങൾ</span> · Devi Stotrangal</button>
       <button id="showGallery" aria-controls="library">Gallery</button>
     </div>
     <section id="special" hidden>
@@ -62,7 +63,7 @@
           <button class="btn dark" id="addSpecial">＋ Add special pooja</button>
         </div>
         <p id="scheduleHelp"></p>
-        <label id="calendarFilter" hidden>Find a pooja by name, month or year<input type="search" id="findPooja" placeholder="ധനു, Dhanu, 2027…"></label>
+        <label id="calendarFilter" hidden>Find a pooja by name, sponsor, month or year<input type="search" id="findPooja" placeholder="ധനു, Dhanu, 2027…"></label>
         <div class="tools">
           <label class="viewPicker">View<select id="poojaView"><option value="upcoming">Upcoming</option><option value="past">Past</option><option value="trash">Trash</option></select></label>
           <button class="back" id="reloadSpecial">Refresh list</button>
@@ -87,7 +88,8 @@
             <label>English name (optional)<input id="specialEn" maxlength="160"></label>
             <label>വിവരങ്ങൾ · Malayalam note (optional)<textarea lang="ml" id="specialNoteMl" maxlength="500" rows="3"></textarea></label>
             <label>English note (optional)<textarea id="specialNote" maxlength="500" rows="3"></textarea></label>
-            <label id="specialSponsorLabel">Sponsor name for public display (optional)<input id="specialSponsor" maxlength="240"></label>
+            <label id="specialSponsorLabel">വഴിപാട് നടത്തുന്നവർ · Public sponsor (optional)<input id="specialSponsor" maxlength="240"><small id="sponsorHint"></small></label>
+            <label class="check" id="hideSponsorRow"><input type="checkbox" id="hideSponsor"> Hide the sponsor for this date</label>
           </div>
           <div class="savebar">
             <button class="back" type="button" id="cancelSpecial">Cancel</button>
@@ -109,16 +111,21 @@
     </section>
     <section id="content" hidden>
       <div class="titlebar">
-        <h1>Website content</h1>
+        <h1 id="contentTitle">Website content</h1>
         <a class="back" id="publicPage" target="_blank" rel="noopener" hidden>View page ↗</a>
       </div>
       <p>Edit Malayalam and English separately. Deletions take effect after you preview and publish.</p>
       <p id="loadStatus" role="status"></p>
       <button id="retryText" class="btn reload" hidden>Try again</button>
       <div id="workspace" hidden>
+        <label id="textSearch">Find website text or a setting<input type="search" id="findText" placeholder="Search in Malayalam or English"></label>
+        <div id="textResults" aria-live="polite"></div>
         <div class="choices">
           <button id="offerings" class="btn reload"><span lang="ml">വഴിപാടുകൾ</span> Offerings</button>
           <button id="history" class="btn reload"><span lang="ml">ചരിത്രം</span> History</button>
+          <button id="menu" class="btn reload">Menu &amp; footer</button>
+          <button id="toggles" class="btn reload">Show / hide</button>
+          <button id="identity" class="btn reload">Temple name &amp; banner</button>
           <label>All sections<select id="sectionChoice"></select></label>
         </div>
         <div class="titlebar">

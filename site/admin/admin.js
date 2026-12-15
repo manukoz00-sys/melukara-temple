@@ -13,6 +13,7 @@ function page(id){
   for(const name of ['gate','library','editor','content','special'])$(name).hidden=name!==id;
   $('areas').hidden=id!=='library'&&id!=='content'&&id!=='special';
   $('showSpecial').setAttribute('aria-pressed',String(!calendar&&id==='special'));
+  $('showStotras').setAttribute('aria-pressed','false');
   $('showContent').setAttribute('aria-pressed',String(id==='content'));
   $('showGallery').setAttribute('aria-pressed',String(id==='library'));
   $('logout').hidden=id==='gate';
@@ -73,7 +74,8 @@ $('login').onsubmit=async e=>{
     token=result.token;
     expiry=setTimeout(()=>lock('Session expired. Please sign in.'),7200000);
     mode(false);
-    if(location.hash==='#calendar'){page('calendar');await special.load('',true)}
+    if(location.hash==='#stotras'){page('content');await website.load('stotras')}
+    else if(location.hash==='#calendar'){page('calendar');await special.load('',true)}
     else if(location.hash==='#special'){page('special');await special.load('',false)}
     else{page('content');await website.load()}
   }catch(err){$('loginStatus').textContent=err.message}
@@ -82,9 +84,14 @@ $('login').onsubmit=async e=>{
 function switchArea(id,load){
   const active=id==='calendar'||id==='special'?
     $(id==='calendar'?'showCalendar':'showSpecial').getAttribute('aria-pressed')==='true':!$(id).hidden;
+  if(active&&id==='content'&&$('showStotras').getAttribute('aria-pressed')==='true')return website.choose('offerings');
   if(active||mediaBusy||!website.mayLeave()||!special.mayLeave())return;
   clearCards();website.clear();special.clear();page(id);load();
 }
+$('showStotras').onclick=()=>{
+  if(!$('content').hidden)return website.choose('stotras');
+  switchArea('content',()=>website.load('stotras'));
+};
 $('showContent').onclick=()=>switchArea('content',website.load);
 $('showSpecial').onclick=()=>switchArea('special',()=>special.load('',false));
 $('showCalendar').onclick=()=>switchArea('calendar',()=>special.load('',true));

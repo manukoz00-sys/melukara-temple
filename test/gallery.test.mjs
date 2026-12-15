@@ -67,17 +67,24 @@ test('Owner activation, media, drafts, captions, albums, replacement, sessions a
     assert.equal(months.length,12);
     assert.equal(rows.length,1);
     const dhanu=months.find(m=>m.en.startsWith('Dhanu'));
-    const first={...dhanu,date:'2098-12-19',published:true};
+    const first={ml:dhanu.ml,en:dhanu.en,date:'2098-12-19',published:true};
     const created=await (await save(first)).json();
     assert.ok(created.id,JSON.stringify(created));
     assert.equal(created.sponsor,null);
     assert.equal((await save({...first,date:'2098-12-20'})).status,409);
     assert.equal((await save({...first,date:'2099-01-01'})).status,409);
     assert.equal((await save({...first,date:'2099-12-18'})).status,200);
-    const moved=await (await save({...created,date:'2098-12-21',time:'17:15'})).json();
+    const moved=await (await save({...created,sponsor:'One date only',date:'2098-12-21',time:'17:15'})).json();
     assert.equal(moved.id,created.id);
     assert.equal((await save(created)).status,409);
-    const festival=await (await save({ml:'ഉത്സവം',date:moved.date,published:true})).json();
+    assert.equal(moved.sponsor,'One date only');
+    const festival=await (await save({ml:'ഉത്സവം',sponsor:'Family A',date:moved.date,published:true})).json();
+    assert.equal(festival.sponsor,'Family A');
+    assert.equal((await save({...festival,sponsor:'x'.repeat(241)})).status,400);
+    assert.deepEqual((await db.query(query)).rows.filter(row=>row.date===moved.date).map(r=>r.sponsor),['One date only','Family A']);
+    const hidden=await (await save({...moved,hideSponsor:true})).json();
+    assert.equal(hidden.sponsor,'');
+    assert.equal((await (await save({...hidden,sponsor:''})).json()).sponsor,null);
     assert.equal((await save({...festival,id:undefined,version:undefined})).status,409);
     const edited=await (await save({...festival,date:'2098-12-22',noteMl:'പുതിയ തീയതി'})).json();
     assert.equal(edited.id,festival.id);
@@ -94,7 +101,7 @@ test('Owner activation, media, drafts, captions, albums, replacement, sessions a
     assert.equal((await call('/admin/content/offerings','{}')).status,401);
     assert.deepEqual(await read('/content/poojas'),{});
     const groups=await read('/admin/content',null,token);
-    assert.equal(groups.length,15);
+    assert.ok(groups.length>25);
     const byId=id=>groups.find(s=>s.id===id);
     const save=(id,rows,revision=0)=>call('/admin/content/'+id,JSON.stringify({rows,revision}),token);
     const original=byId('offerings').rows;
@@ -107,21 +114,35 @@ test('Owner activation, media, drafts, captions, albums, replacement, sessions a
     assert.deepEqual(result.previous,original);
     assert.equal((await save('offerings',original)).status,409);
     assert.deepEqual(await read('/content/poojas'),{offerings:revised});
-    assert.deepEqual(await read('/content/home'),{});
+    const {payment}=await read('/content/home');
+    assert.deepEqual(payment,byId('payment').rows);
     assert.equal((await save('offerings',result.previous,1)).status,200);
     assert.equal((await save('offerings',revised,1)).status,409);
     assert.deepEqual(await read('/content/poojas'),{offerings:original});
     const history=byId('history').rows;
     history[0][2]='ആമുഖം\n\nചരിത്രം';
     assert.equal((await save('history',history)).status,200);
-    assert.deepEqual(await read('/content/home'),{history});
+    assert.deepEqual(await read('/content/home'),{history,payment});
     const sponsors=byId('sponsors').rows;
     sponsors[0][0]='പേര്';
     assert.equal((await save('sponsors',sponsors.slice(1))).status,400);
     assert.equal((await save('sponsors',sponsors)).status,200);
     assert.deepEqual(await read('/content/calendar'),{sponsors});
     assert.deepEqual(await read('/content/poojas'),{offerings:original,sponsors});
-    for(const s of groups.filter(s=>!['history','sponsors','offerings'].includes(s.id))){
+    assert.equal((await save('payment',[['invalid']])).status,400);
+    const settings=structuredClone(byId('details').rows);
+    settings[2]=['https://maps.app.goo.gl.evil.example/'];
+    assert.equal((await save('details',settings)).status,400);
+    assert.equal((await save('stotras',[['പേര്','','','']])).status,400);
+    assert.equal((await save('stotras',[['പേര്','','ഒന്ന്\nരണ്ട്','']])).status,200);
+    assert.deepEqual((await read('/content/stotras')).stotras,[['പേര്','','ഒന്ന്\nരണ്ട്','']]);
+    assert.equal((await save('stotras',[['പേര്','','പുതിയത്','']],0)).status,409);
+    const sponsored=[['പൂജ','Pooja','Test sponsor']];
+    assert.equal((await save('offerings',sponsored,2)).status,200);
+    assert.deepEqual((await read('/content/poojas')).offerings,sponsored);
+    assert.equal((await save('annual',[['ഉത്സവം','Festival','ചോതി','Chothi','Family']])).status,200);
+    assert.equal((await read('/content/poojas')).annual[0][4],'Family');
+    for(const s of groups.filter(s=>!['history','sponsors','offerings','stotras','annual'].includes(s.id))){
       assert.equal((await save(s.id,s.rows)).status,200,s.id);
     }
     assert.equal((await call('/content/admin')).status,404);
@@ -221,6 +242,10 @@ test('Owner activation, media, drafts, captions, albums, replacement, sessions a
   await t.test('Deleting a fixed field leaves other months intact and the last list entry can be removed',async()=>{
     const groups=await read('/admin/content',null,token);
     for(const group of groups){
+      if(group.required){
+        const bad=await call('/admin/content/'+group.id,JSON.stringify({rows:group.rows.map(()=>[]),revision:group.revision}),token);
+        assert.equal(bad.status,400);continue;
+      }
       const rows=group.max?[]:group.rows.map((r,i)=>i===0?[]:r);
       const update=async(data,revision)=>read('/admin/content/'+group.id,JSON.stringify({revision,rows:data,allowEmpty:true}),token);
       const saved=await update(rows,group.revision);

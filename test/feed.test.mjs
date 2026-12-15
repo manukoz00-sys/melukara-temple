@@ -106,3 +106,9 @@ test('Special poojas stay visible on both pages beyond the initial dates without
     assert.deepEqual(upcoming(rows,'2099-03-07',lang),[]);
   }
 });
+
+test('Date-specific sponsor, hidden sponsor and automatic default are distinct',()=>{
+  const data=['Guest','',null].map((sponsor,i)=>({ml:'മകരം മാസപൂജ',sponsor,date:'2099-01-1'+i}));
+  const results=upcoming(data,'2098-12-01','ml',sponsors);
+  assert.deepEqual(results.map(([,r])=>r[0].sponsor),['Guest','','ശ്രീ. രാജേന്ദ്രൻ പിള്ള, വെച്ചൂർ']);
+});

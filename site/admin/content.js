@@ -14,11 +14,15 @@ export function createEditor(api){
   });
 
   function clear(){
+    $('findText').value='';$('textResults').replaceChildren();
     generation++;groups=[];section=null;rows=[];positions=[];
     $('workspace').hidden=$('publicPage').hidden=$('retryText').hidden=true;
     for(const id of ['textRows','differences','sectionChoice','loadStatus','publishStatus','textNotice'])$(id).replaceChildren();
   }
-  async function load(){
+  const shortcuts={offerings:'offerings',history:'history',menu:'menu',toggles:'visibility',identity:'identity'};
+  let start='offerings';
+  async function load(id='offerings'){
+    start=id;
     clear();
     const current=generation;
     $('loadStatus').textContent='Loading website content…';
@@ -29,25 +33,53 @@ export function createEditor(api){
       $('sectionChoice').replaceChildren(...groups.map(s=>new Option(s.title,s.id)));
       $('loadStatus').textContent='';
       $('workspace').hidden=$('publicPage').hidden=false;
-      choose('offerings');
+      choose(start);
     }catch(err){
       if(current!==generation)return;
       $('loadStatus').textContent=err.message;
       $('retryText').hidden=false;
     }
   }
+  $('findText').oninput=()=>{
+    const q=$('findText').value.trim().toLowerCase().normalize();
+    const results=$('textResults');results.replaceChildren();
+    if(!q)return;
+    for(const group of groups){
+      const data=group===section?rows:group.rows;
+      const matches=text=>text?.toLowerCase().normalize().includes(q);
+      const index=data.findIndex((row,i)=>matches(group.labels?.[i])||row.some(matches));
+      if(index<0&&!matches(group.title))continue;
+      const button=rowButton(group.title+(index>=0?' · '+(group.labels?.[index]||'Item '+(index+1)):''),false,()=>{
+        if(group!==section)choose(group.id);
+        if(group!==section)return;
+        $('findText').value='';results.replaceChildren();
+        if(!$('review').hidden)edit();
+        jump($('textRows').children[index]?.querySelector('input,textarea,select,button:only-child')||$('sectionTitle'));
+      });
+      button.className='btn reload';results.append(button);
+    }
+    if(!results.childElementCount)results.textContent='No matching text. Check Calendar, Special poojas or Gallery for individual entries.';
+  };
   function choose(id){
+    if(saving||!groups.some(s=>s.id===id)||section?.id===id)return;
     if(!mayLeave()){$('sectionChoice').value=section.id;return}
     section=groups.find(s=>s.id===id);
     rows=clone(section.rows);positions=rows.map((_,i)=>i);
     $('sectionChoice').value=id;
-    for(const key of ['offerings','history'])$(key).setAttribute('aria-pressed',String(key===id));
+    for(const [button,key] of Object.entries(shortcuts))$(button).setAttribute('aria-pressed',String(key===id));
+    $('textSearch').hidden=$('textResults').hidden=id==='stotras';
+    document.querySelector('.choices').hidden=id==='stotras';
+    $('contentTitle').lang=id==='stotras'?'ml':'en';
+    $('contentTitle').textContent=id==='stotras'?'ദേവീ സ്തോത്രങ്ങൾ · Devi Stotrangal':'Website content';
+    $('showContent').setAttribute('aria-pressed',String(id!=='stotras'));
+    $('showStotras').setAttribute('aria-pressed',String(id==='stotras'));
+    $('addRow').textContent=id==='stotras'?'＋ Add stotram':'＋ Add item';
     $('publicPage').href=section.page==='home'?(['history','milestones'].includes(id)?'/#about':'/'):'/'+section.page+'/';
     edit();
   }
-  $('retryText').onclick=load;
+  $('retryText').onclick=()=>load(start);
   $('sectionChoice').onchange=e=>choose(e.target.value);
-  for(const key of ['offerings','history'])$(key).onclick=()=>{if(section.id!==key)choose(key)};
+  for(const [button,key] of Object.entries(shortcuts))$(button).onclick=()=>choose(key);
 
   function label(i){return section.labels?.[i]||'Item '+(i+1)}
   function updateButtons(){
@@ -91,14 +123,16 @@ export function createEditor(api){
         redraw(Math.min(i,rows.length-1));
         $('textNotice').textContent='Deletion pending. Preview and publish to apply, or discard changes to undo.';
       });
-      remove.className='danger';tools.append(remove);
-      section.fields.forEach(([name,lang,max],j)=>{
-        const wrapper=element('label',name),field=element(max>240?'textarea':'input');
-        field.lang=lang;field.maxLength=max;field.required=true;
-        field.value=row[j];
+      remove.className='danger';
+      if(!section.required&&!(section.id==='menu'&&i===15))tools.append(remove);
+      section.fields.forEach(([name,lang,max,optional],j)=>{
+        const wrapper=element('label',name),field=element(section.choices?'select':max>240?'textarea':'input');
+        if(section.choices)field.append(...section.choices.map(v=>new Option(v,v)));
+        field.lang=lang;field.maxLength=max;field.required=!optional;
+        field.value=row[j]??'';
         if(max>240)field.rows=Math.min(16,Math.max(3,Math.ceil(row[j].length/48)+2));
         field.oninput=()=>{
-          field.setCustomValidity(field.value.trim()?'':'Enter text.');
+          field.setCustomValidity(optional||field.value.trim()?'':'Enter text.');
           row[j]=field.value;$('textNotice').textContent='';updateButtons();
         };
         wrapper.append(field);fields.append(wrapper);
@@ -169,14 +203,16 @@ export function createEditor(api){
   };
   $('publishText').onclick=async()=>{
     if(saving||!dirty()||$('review').hidden)return;
+    if(section.id==='payment'&&!window.confirm('Change the PUBLIC donation account to '+rows[0][0]+'? Confirm this exact UPI ID with the temple before continuing.'))return;
     const current=generation;
-    const controls=['sectionChoice','offerings','history','publishText','returnText','logout','showGallery'];
+    const controls=['sectionChoice',...Object.keys(shortcuts),'showStotras','publishText','returnText','logout','showGallery'];
     saving=true;controls.forEach(id=>$(id).disabled=true);
     $('publishStatus').textContent='Publishing…';
     try{
       const result=await api('admin/content/'+section.id,JSON.stringify({revision:section.revision,rows,allowEmpty:!rows.length}));
       if(current!==generation)return;
       Object.assign(section,result);
+      $('findText').value='';$('textResults').replaceChildren();
       rows=clone(section.rows);positions=rows.map((_,i)=>i);
       edit('Published. Open “View page” to check the live website.');jump($('sectionTitle'));
     }catch(err){
@@ -185,5 +221,5 @@ export function createEditor(api){
       saving=false;controls.forEach(id=>$(id).disabled=false);
     }
   };
-  return {load,clear,mayLeave};
+  return {load,clear,mayLeave,choose};
 }
