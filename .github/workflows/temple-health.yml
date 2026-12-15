@@ -1,0 +1,27 @@
+name: Temple health
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 * * * *'
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.repository == 'manukoz00-sys/melukara-temple' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check the public site and periodically check both live feeds
+        env:
+          TRIGGER: ${{ github.event_name }}
+        run: |
+          if [[ "$TRIGGER" == schedule ]] && (( 10#$(date -u +%H) % 4 != 0 )); then
+            node ops/health.mjs --pages-only
+          else
+            node ops/health.mjs
+          fi
