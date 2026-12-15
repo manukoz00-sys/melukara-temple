@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 import api,{query} from '../calendar-backend/index.mjs';
-import {upcoming} from '../site/events.js';
+import {upcoming,visibleDays} from '../site/events.js';
 import {sponsors} from '../site/content.ts';
 
 test('Sponsors follow the Malayalam month and stay separate from festivals on the same date',()=>{
@@ -81,4 +81,25 @@ test('Homepage shows two dates, groups same-day poojas, and refreshes without re
   await refresh();
   assert.equal(list.hidden,true);
   assert.equal(status.textContent,'empty');
+});
+
+test('Special poojas stay visible on both pages beyond the initial dates without duplicates',()=>{
+  const rows=Array.from({length:6},(_,i)=>({date:'2099-03-0'+(i+1),ml:'മകരം മാസപൂജ'}));
+  for(const i of [0,5])rows.push({...rows[i],en:'Special event',special:true,sponsor:'Guest',noteMl:'അറിയിപ്പ്'});
+  for(const lang of ['en','ml']){
+    const days=upcoming(rows,'2099-03-01',lang,sponsors);
+    const home=visibleDays(days,false,false),calendar=visibleDays(days,true,false);
+    assert.equal(home.length,3);
+    assert.equal(calendar.length,5);
+    assert.equal(visibleDays(days,true,true).length,6);
+    for(const page of [home,calendar]){
+      assert.equal(page.flatMap(d=>d[1]).filter(e=>e.special).length,2);
+      assert.equal(page[0][1][1].sponsor,'Guest');
+      assert.equal(page[0][1][1].note,'അറിയിപ്പ്');
+      assert.equal(page[0][1][1].title,lang==='ml'?'മകരം മാസപൂജ':'Special event');
+    }
+    assert.equal(home[2][1].length,1);
+    assert.equal(calendar.at(-1)[1].length,2);
+    assert.deepEqual(upcoming(rows,'2099-03-07',lang),[]);
+  }
 });

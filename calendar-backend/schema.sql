@@ -6,6 +6,8 @@ CREATE TABLE public.upcoming_poojas (
   time_ist time(0) without time zone CHECK (time_ist < '24:00'),
   note_ml varchar(500),
   note_en varchar(500),
+  special boolean NOT NULL DEFAULT false,
+  special_sponsor varchar(240),
   published boolean NOT NULL DEFAULT true
 );
 REVOKE ALL ON TABLE public.upcoming_poojas FROM PUBLIC;

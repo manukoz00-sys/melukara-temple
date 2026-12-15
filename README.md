@@ -6,14 +6,22 @@ The Netlify site uses manual releases. [Malayalam](https://www.ammesharanam.onli
 
 See the [website recovery guide](ops/RECOVERY.md) for alerts, usage limits, rollback and verification.
 
-## Update the calendar without deploying
+## Add or change a special pooja
+
+Open [Special poojas](https://www.ammesharanam.online/admin/#special) and use the existing Temple admin login. Choose **Add special pooja** or **Edit** beside an upcoming announcement. Enter a date and Malayalam name. The time is in IST. An English name, public sponsor and notes in both languages are optional. Save a private draft or choose **Preview → Publish special pooja**. For a published announcement, use **Edit → Preview → Publish changes** to update it, or **Edit → Unpublish** to move it back to drafts.
+
+Both pages show the special label through the end of the event date in Kerala. Allow up to two minutes for open pages to refresh. The homepage shows the next two dates plus any later special poojas. The calendar includes special dates even when other dates are collapsed. Expired rows stay in Neon. No deployment is needed for announcements.
+
+For upgrades from the older database, apply `calendar-backend/special.sql` before updating the poojas and gallery functions. New databases include these columns in the calendar schema.
+
+## Update the regular calendar without deploying
 
 1. Sign into [the temple project in Neon](https://console.neon.tech/app/projects/dark-glitter-23240554). Open **Tables** on **main** and select **neondb → public → upcoming_poojas**.
 2. Double-click a cell to change an entry, or choose **Insert → Row**. Leave the ID on its default. Enter the date in **pooja_date** and the name in **malayalam**. Add **english** for English readers. Add the local time in **time_ist** if confirmed, for example `18:30`. Leave unconfirmed times empty.
 3. Add any public notes in **note_ml** and **note_en**. **published** defaults to true. Set it to false to hide an event or keep a draft. Do not enter private information.
 4. Select **Submit changes**. Published changes appear on the homepage and calendar automatically, typically within a minute. The previous single-page release does not use this feed.
 
-The homepage shows the next two dates, with all poojas on each date grouped together. The calendar uses Kerala time and hides past dates. A missing English name uses the Malayalam name. The initial schedule covers December 2026 through December 2027. Add future dates in Neon. Add Thiruvutsavam only after the temple confirms the date of Chothi in Edavam.
+The homepage groups poojas by date. The calendar uses Kerala time and hides past dates. A missing English name uses the Malayalam name. The initial schedule covers December 2026 through December 2027. Add future dates in Neon. Add Thiruvutsavam only after the temple confirms the date of Chothi in Edavam.
 
 For automatic sponsor attribution on the calendar, use the Malayalam month followed by മാസപൂജ in the **malayalam** field, for example **ധനു മാസപൂജ**. The calendar shares the monthly sponsor list with the Poojas page. A festival on the same day has its own entry. Use the public notes fields for special event sponsors.
 
@@ -23,7 +31,7 @@ Open [Temple admin](https://www.ammesharanam.online/admin/) and sign in with the
 
 Choose **Preview changes** to compare each changed field with its published value. **Back to edit** lets you revise it. **Publish changes** updates one section. Open **View page** and check both languages. For a mistake, choose **Restore previous version**, preview and publish again. Only one previous version per section is retained. Draft changes stay in this tab until you publish, discard, sign out or the session ends. If someone else published first, copy your edits privately and reload before reapplying them.
 
-Use **Monthly sponsors** for names on both the offerings page and calendar. Pooja dates are managed in Neon as above. Phone numbers, payment details, navigation and metadata stay in the code. Select **Gallery** to manage pictures and videos.
+Use **Monthly sponsors** for names on both the offerings page and calendar. Regular dates are managed in Neon. Use **Special poojas** for one-time announcements. Phone numbers, payment details, navigation and metadata stay in the code. Select **Gallery** to manage pictures and videos.
 
 ## Gallery administration
 

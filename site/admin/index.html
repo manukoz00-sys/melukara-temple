@@ -27,7 +27,7 @@
       <div class="access">
         <div class="eyebrow">Puthuppallil temple</div>
         <h1>Temple admin</h1>
-        <p>Manage website text, offerings, history and gallery media.</p>
+        <p>Manage website text, offerings, special poojas and gallery media.</p>
         <div class="tabs">
           <button id="signin" aria-pressed="true">Sign in</button>
           <button id="setup" aria-pressed="false">Set up access</button>
@@ -51,8 +51,53 @@
     </section>
     <div id="areas" class="tabs" role="group" aria-label="Manage" hidden>
       <button id="showContent" aria-controls="content">Website content</button>
+      <button id="showSpecial" aria-controls="special">Special poojas</button>
       <button id="showGallery" aria-controls="library">Gallery</button>
     </div>
+    <section id="special" hidden>
+      <div id="specialList">
+        <div class="titlebar">
+          <div><div class="eyebrow" lang="ml">വിശേഷാൽ പൂജകൾ</div><h1>Special poojas</h1></div>
+          <button class="btn dark" id="addSpecial">＋ Add special pooja</button>
+        </div>
+        <p>Published announcements appear on the homepage and calendar through the end of the pooja date in Kerala.</p>
+        <div class="tools">
+          <button class="back" id="reloadSpecial">Refresh list</button>
+          <a class="back" href="/#next-heading" target="_blank" rel="noopener">Homepage ↗</a>
+          <a class="back" href="/calendar/" target="_blank" rel="noopener">Calendar ↗</a>
+        </div>
+        <p role="status" id="specialStatus"></p>
+        <div id="specialItems"></div>
+      </div>
+      <div id="specialEditor" hidden>
+        <h1 id="specialTitle" tabindex="-1">Add special pooja</h1>
+        <p>Only the date and Malayalam name are required. If English is blank, visitors will see the Malayalam text.</p>
+        <form method="post" id="specialForm">
+          <div class="textCard fieldGrid">
+            <label>Pooja date · Kerala<input type="date" id="specialDate" required max="2199-12-31"></label>
+            <label>Time in India · IST (optional)<input type="time" id="specialTime"></label>
+            <label>പൂജയുടെ പേര് · Malayalam name<input lang="ml" id="specialMl" maxlength="160" required></label>
+            <label>English name (optional)<input id="specialEn" maxlength="160"></label>
+            <label>വിവരങ്ങൾ · Malayalam note (optional)<textarea lang="ml" id="specialNoteMl" maxlength="500" rows="3"></textarea></label>
+            <label>English note (optional)<textarea id="specialNote" maxlength="500" rows="3"></textarea></label>
+            <label>Sponsor name for public display (optional)<input id="specialSponsor" maxlength="240"></label>
+          </div>
+          <div class="savebar">
+            <button class="back" type="button" id="cancelSpecial">Cancel</button>
+            <button class="btn reload" type="button" id="draftSpecial">Save draft</button>
+            <button class="btn dark" type="submit">Preview</button>
+          </div>
+        </form>
+        <div id="specialReview" hidden>
+          <div class="fieldGrid" id="specialPreview"></div>
+          <div class="savebar">
+            <button class="back" id="backSpecial">← Back to edit</button>
+            <button class="btn dark" id="publishSpecial">Publish special pooja</button>
+          </div>
+        </div>
+        <p id="specialError" role="alert"></p>
+      </div>
+    </section>
     <section id="content" hidden>
       <div class="titlebar">
         <h1>Website content</h1>

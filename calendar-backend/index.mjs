@@ -4,7 +4,7 @@ pool.on('error',()=>console.error('Idle calendar connection closed'));
 
 export const query=`SELECT to_char(pooja_date, 'YYYY-MM-DD') AS date,
   malayalam AS ml, NULLIF(btrim(english),'') AS en, to_char(time_ist,'HH24:MI') AS time,
-  note_ml AS "noteMl", note_en AS note
+  note_ml AS "noteMl", note_en AS note, special, CASE WHEN special THEN special_sponsor END AS sponsor
   FROM public.upcoming_poojas
   WHERE published AND pooja_date >= (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kolkata')::date
   ORDER BY pooja_date, time_ist NULLS LAST, id LIMIT 500`;

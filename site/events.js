@@ -1,4 +1,4 @@
-// The public endpoint only returns published rows. All editing stays in the Neon console.
+// Regular and special poojas share the same read-only public feed.
 const feed='https://br-billowing-meadow-bizla245-poojas.compute.c-5.ap-southeast-1.aws.neon.tech/';
 const keralaDay=()=>new Date(Date.now()+330*60000).toISOString().slice(0,10);
 export function upcoming(rows,today,lang,sponsors=[]) {
@@ -12,10 +12,22 @@ export function upcoming(rows,today,lang,sponsors=[]) {
     const title=lang==='ml'?row.ml:row.en||row.ml;
     const note=lang==='ml'?row.noteMl||row.note:row.note||row.noteMl;
     if(!days.has(row.date))days.set(row.date,[]);
-    const sponsor=byPooja.get(row.ml.trim().replace(/\s+/g,' ').normalize());
-    days.get(row.date).push({title,note,time:row.time,sponsor});
+    const special=row.special===true;
+    const sponsor=special?row.sponsor:byPooja.get(row.ml.trim().replace(/\s+/g,' ').normalize());
+    days.get(row.date).push({title,note,time:row.time,sponsor,special});
   }
   return [...days].sort(([a],[b])=>a.localeCompare(b));
+}
+
+// Keep later specials in view without repeating entries already inside the date window.
+export function visibleDays(days,full,expanded){
+  const limit=full?(expanded?days.length:4):2;
+  return days.flatMap(([date,entries],index)=>{
+    if(index<limit)return [[date,entries]];
+    const specials=entries.filter(entry=>entry.special);
+    if(!specials.length)return [];
+    return [[date,full?entries:specials]];
+  });
 }
 
 export function mountCalendar(list) {
@@ -38,7 +50,7 @@ export function mountCalendar(list) {
   }
   function draw(){
     const days=upcoming(rows,keralaDay(),lang,sponsors);
-    const visible=days.slice(0,full?(expanded?days.length:4):2);
+    const visible=visibleDays(days,full,expanded);
     const signature=JSON.stringify(visible);
     if(displayed!==signature){
       list.replaceChildren(...visible.map(([date,entries])=>{
@@ -47,16 +59,21 @@ export function mountCalendar(list) {
         time.dateTime=date;
         time.append(element('b',date.slice(-2)),element('span',month.format(d)));
         for(const entry of entries){
+          if(entry.special){
+            const badge=element('span',ml?'വിശേഷാൽ പൂജ':'Special pooja');
+            badge.className='special-badge';
+            body.append(badge);
+          }
           body.append(element('strong',entry.title));
           if(entry.time)body.append(element('small',clock.format(new Date(date+'T'+entry.time+':00+05:30'))+' IST'));
           if(entry.sponsor){
             const sponsor=element('p'), name=element('span',entry.sponsor);
             sponsor.className='sponsor';
-            name.lang='ml';
+            if(!entry.special)name.lang='ml';
             sponsor.append(element('span',ml?'വഴിപാട് നടത്തുന്നവർ':'Sponsored by'),name);
             body.append(sponsor);
           }
-          if(full && entry.note)body.append(element('p',entry.note));
+          if((full||entry.special) && entry.note)body.append(element('p',entry.note));
         }
         body.append(element('small',week.format(d)+' · '+date.slice(0,4)));
         item.append(time,body);
@@ -68,7 +85,7 @@ export function mountCalendar(list) {
     status.hidden=!!days.length;
     status.textContent=status.dataset.empty;
     if(more){
-      more.hidden=days.length<=4;
+      more.hidden=visibleDays(days,true,false).length===days.length;
       more.setAttribute('aria-expanded',String(expanded));
       more.querySelector('span').textContent=expanded?more.dataset.less:more.dataset.more;
     }

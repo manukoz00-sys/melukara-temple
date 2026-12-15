@@ -4,6 +4,7 @@ import {PGlite} from '@electric-sql/pglite';
 import {readFile} from 'node:fs/promises';
 import {handle} from '../gallery-backend/index.mjs';
 import {setup} from '../gallery-backend/seed.mjs';
+import {query} from '../calendar-backend/index.mjs';
 
 test('Owner activation, media, drafts, captions, albums, replacement, sessions and privacy',async t=>{
   const db=new PGlite();
@@ -27,6 +28,36 @@ test('Owner activation, media, drafts, captions, albums, replacement, sessions a
   assert.equal((await call('/setup',JSON.stringify({code:crypto.randomUUID(),password}))).status,403);
   const {token}=await read('/setup',credentials);
   assert.ok(token);
+  await t.test('Only admins manage special poojas and only published dates reach the calendar',async()=>{
+    const path='/admin/special';
+    await db.exec(await readFile('calendar-backend/schema.sql','utf8'));
+    await db.exec(await readFile('calendar-backend/special.sql','utf8'));
+    const regular=(await db.query("INSERT INTO upcoming_poojas(pooja_date,malayalam) VALUES ('2099-05-01','മാസപൂജ') RETURNING id,xmin::text AS version")).rows[0];
+    const draft={date:'2099-05-01',time:'18:30',ml:'ഭഗവതി സേവ',en:'Bhagavathi Seva',noteMl:'അറിയിപ്പ്',sponsor:'Test',published:false};
+    const save=data=>call(path,JSON.stringify(data),token);
+    const feed=async()=> (await db.query(query)).rows;
+    assert.equal((await call(path)).status,401);
+    assert.equal((await call(path,JSON.stringify(draft))).status,401);
+    assert.equal((await save({...draft,...regular})).status,409);
+    for(const invalid of [{ml:' '},{date:'2099-02-30'},{date:'2020-01-01'},{time:'24:00'},{published:'true'}])
+      assert.equal((await save({...draft,...invalid})).status,400);
+    const created=await (await save(draft)).json();
+    assert.ok(created.id);
+    assert.deepEqual(await read(path,null,token),[created]);
+    assert.equal((await feed()).length,1);
+    const live=await (await save({...created,published:true})).json();
+    assert.equal((await save(created)).status,409);
+    const [special,normal]=await feed();
+    assert.equal(special.special,true);
+    assert.equal(special.sponsor,draft.sponsor);
+    assert.equal(normal.special,false);
+    assert.equal(normal.sponsor,null);
+    const edited=await (await save({...live,date:'2099-06-20',time:'',ml:'പൂജ'})).json();
+    assert.equal((await feed())[1].ml,'പൂജ');
+    assert.equal((await save({...edited,published:false})).status,200);
+    assert.equal((await feed()).length,1);
+    assert.equal((await read(path,null,token))[0].published,false);
+  });
   await t.test('Authenticated bilingual publishing, public visibility, conflicts and restore',async()=>{
     assert.equal((await call('/admin/content')).status,401);
     assert.equal((await call('/admin/content/offerings','{}')).status,401);

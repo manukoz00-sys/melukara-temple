@@ -101,3 +101,23 @@ button:disabled{opacity:.6;cursor:wait}
   .savebar .back{font-size:.89rem;min-height:44px}
   .choices label{flex-basis:100%;margin-top:10px}
 }
+#areas{flex-wrap:wrap;gap:4px 24px}
+#special .titlebar{flex-wrap:wrap;margin-bottom:14px}
+#special h1{font-size:clamp(2rem,4.6vw,3.5rem)}
+#special .tools{margin-block:16px}
+#special .tools a{color:var(--ruby)}
+#special .fieldGrid{min-width:0}
+#special .textCard{min-width:0}
+#special .textCard p{white-space:pre-wrap}
+#special .state{display:inline-flex;font-size:.91rem;font-weight:700}
+#specialStatus:not(:empty){padding:14px;background:#f3e5c8;border-radius:8px}
+#specialPreview .textCard{margin:12px 0}
+#specialPreview .special-badge{display:block;width:fit-content;background:var(--ruby);color:#ffe0a1;padding:4px 11px;border-radius:6px;font-weight:700;font-size:.9rem;margin:8px 0}
+#specialItems h2{font:700 1.2rem/1.75 DM,ML,sans-serif}
+#specialItems .titlebar{margin:0}
+#specialItems .textCard{padding-block:18px}
+@media(max-width:600px){
+  #areas{justify-content:space-between;gap:6px;font-size:clamp(.82rem,3.6vw,1rem)}
+  #special input{max-width:100%;min-width:0}
+  #special .savebar{gap:9px;position:static}
+}

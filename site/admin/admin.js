@@ -1,12 +1,14 @@
 import {endpoint,element,mediaUrl} from '../media.js';
 import {createEditor} from './content.js';
+import {createSpecial} from './special.js';
 const $=id=>document.getElementById(id);
-const website=createEditor(api);
+const website=createEditor(api),special=createSpecial(api);
 let token='',setup=false,items=[],editing=null,previewUrl='',expiry;
 let urls=[],generation=0;
 function page(id){
-  for(const name of ['gate','library','editor','content'])$(name).hidden=name!==id;
-  $('areas').hidden=id!=='library'&&id!=='content';
+  for(const name of ['gate','library','editor','content','special'])$(name).hidden=name!==id;
+  $('areas').hidden=id!=='library'&&id!=='content'&&id!=='special';
+  $('showSpecial').setAttribute('aria-pressed',String(id==='special'));
   $('showContent').setAttribute('aria-pressed',String(id==='content'));
   $('showGallery').setAttribute('aria-pressed',String(id==='library'));
   $('logout').hidden=id==='gate';
@@ -24,7 +26,7 @@ function clearCards(){
   urls=[];
 }
 function lock(reason=''){
-  website.clear();
+  website.clear();special.clear();
   clearTimeout(expiry);token='';items=[];editing=null;
   clearCards();resetPreview();$('edit').reset();$('login').reset();$('names').replaceChildren();
   $('loginStatus').textContent=reason;page('gate');
@@ -66,20 +68,20 @@ $('login').onsubmit=async e=>{
     token=result.token;
     expiry=setTimeout(()=>lock('Session expired. Please sign in.'),7200000);
     mode(false);
-    page('content');await website.load();
+    if(location.hash==='#special'){page('special');await special.load()}
+    else{page('content');await website.load()}
   }catch(err){$('loginStatus').textContent=err.message}
   finally{$('enter').disabled=$('setup').disabled=$('signin').disabled=false}
 };
-$('showContent').onclick=()=>{
-  if(!$('content').hidden)return;
-  clearCards();page('content');website.load();
-};
-$('showGallery').onclick=()=>{
-  if(!$('library').hidden||!website.mayLeave())return;
-  website.clear();page('library');refresh();
-};
+function switchArea(id,load){
+  if(!$(id).hidden||!website.mayLeave()||!special.mayLeave())return;
+  clearCards();website.clear();special.clear();page(id);load();
+}
+$('showContent').onclick=()=>switchArea('content',website.load);
+$('showSpecial').onclick=()=>switchArea('special',special.load);
+$('showGallery').onclick=()=>switchArea('library',refresh);
 $('logout').onclick=async()=>{
-  if(!website.mayLeave())return;
+  if(!website.mayLeave()||!special.mayLeave())return;
   $('logout').disabled=true;
   try{await api('admin/logout','{}');lock('Signed out.')}
   catch{lock('Signed out on this device. The server session may last until it expires.')}

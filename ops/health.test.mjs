@@ -14,7 +14,7 @@ test('Static checks leave Neon asleep. Full check retries and distinguishes a mi
     feedCalls++;
     const calendar=host.includes('-poojas.');
     if(calendar&&offline)return new Response('Unavailable',{status:503});
-    return Response.json(pathname==='/content/poojas'?{}:calendar?[{date:'2099-01-10',ml:'മാസപൂജ'}]:{items:[{id:'one',published:true,en:'Temple'}]},
+    return Response.json(pathname==='/content/poojas'?{}:calendar?[{date:'2099-01-10',ml:'മാസപൂജ',special:false}]:{items:[{id:'one',published:true,en:'Temple'}]},
       {headers:{'Access-Control-Allow-Origin':'*'}});
   };
   const pause=async()=>{retries++};

@@ -30,13 +30,14 @@ export async function monitor({full=true,request=fetch,pause=delay}={}){
   const pages=[
     ['Home','/', ['id="next-two"','id="gallery"','ഭദ്രകാളി']],
     ['Calendar page','/calendar/',['id="calendar-list"','പൂജാ കലണ്ടർ']],
-    ['Admin sign-in','/admin/',['id="login"','Set up access']],
+    ['Admin sign-in','/admin/',['id="login"','Set up access','id="showSpecial"']],
+    ['Special pooja editor','/admin/special.js',['createSpecial','admin/special']],
     ['Site script','/site.js',['mountCalendar','mountGallery']],
     ['Admin script','/admin/admin.js',['admin/items','setup']],
     ['Content editor','/admin/content.js',['admin/content','createEditor']],
     ['Public text script','/text.js',['mountText','applyText']],
     ['Gallery script','/gallery.js',['mountGallery']],
-    ['Calendar script','/events.js',[calendar,'mountCalendar']],
+    ['Calendar script','/events.js',[calendar,'mountCalendar','special-badge']],
     ['Gallery configuration','/media.js',[gallery]],
   ];
   const tasks=pages.map(([name,path,markers])=>probe(name,async()=>{
@@ -51,7 +52,7 @@ export async function monitor({full=true,request=fetch,pause=delay}={}){
     }
     tasks.push(probe('Pooja feed',async()=>{
       const rows=await read(calendar);
-      check(Array.isArray(rows)&&rows.every(r=>/^\d{4}-\d{2}-\d{2}$/.test(r?.date)&&r.ml?.trim()),'Invalid calendar response');
+      check(Array.isArray(rows)&&rows.every(r=>/^\d{4}-\d{2}-\d{2}$/.test(r?.date)&&r.ml?.trim()&&typeof r.special==='boolean'),'Invalid calendar response');
       check(rows.length,'No upcoming dates. Check the published calendar.');
     }),probe('Website text',async()=>{
       const data=await read(gallery+'content/poojas');
