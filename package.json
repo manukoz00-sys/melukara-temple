@@ -12,7 +12,9 @@
     "build:site": "tsc --noEmit && node site/build.mjs",
     "build:preview": "vite build --mode demo --outDir dist-preview",
     "start:preview": "node server/preview.mjs",
-    "test": "node --test test/*.test.ts test/*.test.mjs"
+    "test": "node --test test/*.test.ts test/*.test.mjs",
+    "test:search": "npm run build:site && node --test test/seo.generated.mjs test/geo.generated.mjs",
+    "indexnow": "node ops/indexnow.mjs"
   },
   "dependencies": {
     "react": "^19.2.6",

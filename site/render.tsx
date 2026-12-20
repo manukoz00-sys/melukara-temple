@@ -1,3 +1,4 @@
+import {faq} from './faq';
 import {Feedback} from './feedback.tsx';
 import {pages,pageInfo} from './pages.ts';
 import { copy } from './wording';
@@ -81,7 +82,7 @@ export function render(lang: Lang,page:Page='home'){
     <meta property="og:description" content={description}/><meta property="og:image" content={base+'/temple/main.webp'}/>
     <meta property="og:url" content={canonical}/><meta property="og:locale" content={ml?'ml_IN':'en_IN'}/>
     <link rel="icon" href="/favicon.svg"/><link rel="stylesheet" href="/site.css"/>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({'@context':'https://schema.org','@graph':[schema,{'@type':'WebSite','@id':base+'/#website',url:base+'/',name:temple.en,alternateName:temple.ml,inLanguage:['ml','en'],about:{'@id':base+'/#temple'}}]})}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({'@context':'https://schema.org','@graph':[schema,{'@type':'WebSite','@id':base+'/#website',url:base+'/',name:temple.en,alternateName:temple.ml,inLanguage:['ml','en'],about:{'@id':base+'/#temple'}},...(page==='home'?[{'@type':'FAQPage','@id':canonical+'#faq',inLanguage:lang,mainEntity:faq[lang].map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}]:[])]})}}/>
     <script type="module" src="/site.js"/>
   </head><body id="home" data-page={page} data-page-index={pages.indexOf(page)}>
     <a href="#main" className="skip">{t('Skip to content','ഉള്ളടക്കത്തിലേക്ക്')}</a>
@@ -148,6 +149,7 @@ export function render(lang: Lang,page:Page='home'){
           </div>
         </aside>
       </section>
+      <section className="wrap section" id="faq"><div className="heading"><Lotus/><h2>{t("Frequently asked questions","പതിവ് ചോദ്യങ്ങൾ")}</h2></div><div className="story">{faq[lang].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}<p><a href={url("calendar")}>{labels.calendar}</a> · <a href={url("visit")}>{labels.visit}</a></p></div></section>
       <section className="wrap section" id="gallery">
         <div className="heading reveal"><Lotus/><h2 data-copy="home-1">{copy.home[1][ml?1:2]}</h2></div>
         <div className="albums" hidden role="group" aria-label={t('Albums','ആൽബങ്ങൾ')}/>
