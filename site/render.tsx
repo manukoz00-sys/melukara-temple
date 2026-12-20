@@ -35,11 +35,11 @@ export function render(lang: Lang,page:Page='home'){
   const canonical=base+url(page);
   const schema={
     '@context':'https://schema.org','@type':'HinduTemple','@id':base+'/#temple',
-    name:temple.en,alternateName:[temple.ml,'Puthuppallil Temple, Melukara','Puthuppallil Bhagavati Temple, Melukara'],
+    name:temple.en,alternateName:[temple.ml,'Puthuppallil Temple, Melukara','Puthuppallil Bhagavati Temple, Melukara','Puthuppallil Bhagavathy Temple, Melukara','Melukara Bhadrakali Temple'],
     url:base+'/',hasMap:contact.maps,telephone:'+91'+contact.phone,
     geo:{'@type':'GeoCoordinates',latitude:contact.lat,longitude:contact.lng},
     address:{'@type':'PostalAddress',streetAddress:'Melukara, Kozhencherry P.O.',addressLocality:'Pathanamthitta',addressRegion:'Kerala',postalCode:'689641',addressCountry:'IN'},
-    image:base+'/temple/main.webp',description
+    image:base+'/temple/main.webp',description:pageInfo('en','home').description
   };
   const nav=[
     ...pages.filter(id=>id!=='feedback').map(id=>({href:url(id),label:labels[id],current:id===page})),
@@ -73,7 +73,7 @@ export function render(lang: Lang,page:Page='home'){
   return '<!doctype html>'+renderToStaticMarkup(<html lang={lang}><head>
     <meta charSet="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
     <title>{title}</title><meta name="description" content={description}/>
-    <meta name="theme-color" content="#430911"/><meta name="robots" content="index,follow,max-image-preview:large"/>
+    <meta name="theme-color" content="#430911"/><meta name="robots" content={page==='feedback'?'noindex,follow':'index,follow,max-image-preview:large'}/>
     <link rel="canonical" href={canonical}/>
     <link rel="alternate" hrefLang="ml" href={base+path('ml',page)}/><link rel="alternate" hrefLang="en" href={base+path('en',page)}/>
     <link rel="alternate" hrefLang="x-default" href={base+path('ml',page)}/>
@@ -81,7 +81,7 @@ export function render(lang: Lang,page:Page='home'){
     <meta property="og:description" content={description}/><meta property="og:image" content={base+'/temple/main.webp'}/>
     <meta property="og:url" content={canonical}/><meta property="og:locale" content={ml?'ml_IN':'en_IN'}/>
     <link rel="icon" href="/favicon.svg"/><link rel="stylesheet" href="/site.css"/>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({'@context':'https://schema.org','@graph':[schema,{'@type':'WebSite','@id':base+'/#website',url:base+'/',name:temple.en,alternateName:temple.ml,inLanguage:['ml','en'],about:{'@id':base+'/#temple'}}]})}}/>
     <script type="module" src="/site.js"/>
   </head><body id="home" data-page={page} data-page-index={pages.indexOf(page)}>
     <a href="#main" className="skip">{t('Skip to content','ഉള്ളടക്കത്തിലേക്ക്')}</a>
@@ -102,8 +102,8 @@ export function render(lang: Lang,page:Page='home'){
         <div className="sanctum" role="group" aria-label={t('Temple slideshow','ക്ഷേത്ര ചിത്രാവലി')}>
           <img className="painting" src="/devi.webp" width="1983" height="793" fetchPriority="high" aria-hidden="false"
             alt={t('Devotional painting of Sree Bhadrakali','ശ്രീ ഭദ്രകാളിയുടെ ചുവർചിത്രം')}/>
-          <img src="/temple/main.webp" width="1448" height="1086" aria-hidden="true" alt={t(gallery[0][1],gallery[0][2])}/>
-          <img src="/temple/sanyasi.webp" width="1448" height="1086" aria-hidden="true"
+          <img src="/temple/main.webp" loading="lazy" decoding="async" fetchPriority="low" width="1448" height="1086" aria-hidden="true" alt={t(gallery[0][1],gallery[0][2])}/>
+          <img src="/temple/sanyasi.webp" loading="lazy" decoding="async" fetchPriority="low" width="1448" height="1086" aria-hidden="true"
             alt={t('Painting of a sanyasi holding a small mazhu','കൈയിൽ ചെറിയ മഴുവേന്തിയ സന്യാസിയുടെ ചിത്രം')}/>
           <div className="slides" hidden>
             <button aria-label={t('Show Bhadrakali','ഭദ്രകാളിയെ കാണുക')} aria-pressed="true"/>
@@ -154,7 +154,7 @@ export function render(lang: Lang,page:Page='home'){
         <p role="status" className="gallery-status"/>
         <button hidden className="retry btn dark">{t('Try again','വീണ്ടും ശ്രമിക്കുക')}</button>
         <div className="gallery"/>
-        <noscript>{t('Enable JavaScript to view the gallery.','ഗാലറി കാണാൻ ജാവാസ്ക്രിപ്റ്റ് പ്രവർത്തനക്ഷമമാക്കുക.')}</noscript>
+        <noscript><p>{t('Enable JavaScript to view the gallery.','ഗാലറി കാണാൻ ജാവാസ്ക്രിപ്റ്റ് പ്രവർത്തനക്ഷമമാക്കുക.')}</p><div className="gallery">{gallery.filter(item=>item[0]==='main').map(([id,en,mal])=><a key={id} href={'/temple/'+id+'.webp'}><img src={'/temple/'+id+'.webp'} alt={t(en,mal)} loading="lazy"/></a>)}</div></noscript>
         <dialog aria-label={t('Gallery','ഗാലറി')}>
           <button className="close" aria-label={t('Close','അടയ്ക്കുക')}><X/></button>
           <img alt=""/><video hidden controls playsInline preload="none"/>

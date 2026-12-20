@@ -9,7 +9,7 @@ export function pageInfo(lang:'ml'|'en',page:Page){
     visit:t('Directions','വഴികാട്ടി'), 'office-bearers':t('Office Bearers','ഭാരവാഹികൾ'),
     feedback:t('Feedback','അഭിപ്രായങ്ങൾ'),contact:t('Contact','ബന്ധപ്പെടുക')
   };
-  const title=page==='home'?name+t(' | Melukara, Kerala',' | മേലുകര, കേരളം'):labels[page]+' | '+name;
+  const title=page==='home'?name+t(' | Melukara, Kozhencherry',' | മേലുകര, കോഴഞ്ചേരി'):labels[page]+' | '+name;
   const description={
     feedback:t('Send feedback privately to the temple administrator.','ക്ഷേത്ര അഡ്മിനെ നിങ്ങളുടെ അഭിപ്രായം അറിയിക്കുക.'),
     stotras:t('Read hymns to Devi at Puthuppallil Temple, Melukara.','മേലുകര പുത്തൂപ്പള്ളിൽ ക്ഷേത്രത്തിലെ ദേവീ സ്തോത്രങ്ങൾ.'),
@@ -19,8 +19,8 @@ export function pageInfo(lang:'ml'|'en',page:Page){
     'office-bearers':t('Current office bearers of Puthuppallil Sree Bhadrakali Ladaguru Temple, Melukara, and temple contact details.','മേലുകര പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി ലാടഗുരു ക്ഷേത്രത്തിലെ നിലവിലെ ഭാരവാഹികളും ക്ഷേത്രവുമായി ബന്ധപ്പെടാനുള്ള വിവരങ്ങളും.'),
     contact:t('Contact Puthuppallil Temple, Melukara by phone or WhatsApp to arrange offerings or enquire about prices and timings.','പൂജാസമയം, വഴിപാട് നിരക്കുകൾ, മുൻകൂട്ടിയുള്ള ക്രമീകരണങ്ങൾ എന്നിവയ്ക്ക് മേലുകര പുത്തൂപ്പള്ളിൽ ക്ഷേത്രവുമായി ബന്ധപ്പെടുക.'),
     home:t(
-    'Visit Puthuppallil Temple in Melukara, Kerala. Explore the history of Sree Bhadrakali and Ladaguru, upcoming poojas, offerings and directions to the temple by the Pampa River.',
-    'മേലുകര പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി ലാടഗുരു ക്ഷേത്രത്തിന്റെ ചരിത്രം, മാസപൂജാ തീയതികൾ, വഴിപാടുകൾ, ആണ്ടുവിശേഷങ്ങൾ, ക്ഷേത്രത്തിലെത്താനുള്ള വഴി.'
+    'Puthuppallil Sree Bhadrakali Ladaguru Temple, Melukara, Kozhencherry, Pathanamthitta, Kerala. Explore temple history, poojas, festivals, offerings and directions.',
+    'കോഴഞ്ചേരി, പത്തനംതിട്ടയിലെ മേലുകര പുത്തൂപ്പള്ളിൽ ശ്രീ ഭദ്രകാളി ലാടഗുരു ക്ഷേത്രം. ക്ഷേത്രചരിത്രം, മാസപൂജ, വഴിപാടുകൾ, ആണ്ടുവിശേഷങ്ങൾ, യാത്രാമാർഗം.'
     )
   }[page];
   return {labels,title,description};

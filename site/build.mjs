@@ -39,5 +39,5 @@ await cp('site/site.js',out+'/site.js');
 await cp('site/headers',out+'/_headers');
 await writeFile(out+'/robots.txt','User-agent: *\nAllow: /\nSitemap: '+urls[0]+'sitemap.xml\n');
 await writeFile(out+'/sitemap.xml',
-  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
-  urls.map(url=>'  <url><loc>'+url+'</loc></url>').join('\n')+'\n</urlset>\n');
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+
+  urls.filter(url=>!url.endsWith('/feedback/')).map(url=>{const root=urls[0];const relative=url.slice(root.length);const suffix=relative.startsWith('en/')?relative.slice(3):relative;return '  <url><loc>'+url+'</loc><xhtml:link rel="alternate" hreflang="ml" href="'+root+suffix+'"/><xhtml:link rel="alternate" hreflang="en" href="'+root+'en/'+suffix+'"/><xhtml:link rel="alternate" hreflang="x-default" href="'+root+suffix+'"/></url>'}).join('\n')+'\n</urlset>\n');
