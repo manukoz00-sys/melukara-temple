@@ -4,3 +4,6 @@
 
 [build.environment]
   NODE_VERSION = "24"
+
+[context.seo-geo-validation]
+  ignore = "exit 0"
